@@ -1,7 +1,7 @@
 {
   "name": "personal-finance-pwa",
-  "version": "0.1.0-beta",
-  "versionName": "Beta Version",
+  "version": "0.1.0-beta.20",
+  "versionName": "Beta V20",
   "private": true,
   "type": "module",
   "scripts": {
