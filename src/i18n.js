@@ -232,7 +232,14 @@ export const TRANSLATIONS = {
     budgetPreviewLine: '調整後可用額度：{avail}（預算使用率 {pct}%）',
     budgetCatTitle: '本月各分類佔預算比例',
     budgetCatEmpty: '本月尚無支出紀錄',
-    budgetCatOfBudget: '佔預算 {pct}%'
+    budgetCatOfBudget: '佔預算 {pct}%',
+    periodPickerTitleMonth: '選擇年份與月份',
+    periodPickerTitleYear: '選擇統計年份',
+    periodPickerSelectMonth: '選擇月份',
+    periodPickerYearHeading: '{year} 年',
+    periodPickerToday: '🕒 回到本月',
+    periodPickerApplyYear: '套用所選年份',
+    periodPickerMonthUnit: '{m}月'
   },
   'zh-Hans': {
     defaultNotebookTitle: '个人记账本',
@@ -463,7 +470,14 @@ export const TRANSLATIONS = {
     budgetPreviewLine: '调整后可用额度：{avail}（预算使用率 {pct}%）',
     budgetCatTitle: '本月各分类占预算比例',
     budgetCatEmpty: '本月暂无支出记录',
-    budgetCatOfBudget: '占预算 {pct}%'
+    budgetCatOfBudget: '占预算 {pct}%',
+    periodPickerTitleMonth: '选择年份与月份',
+    periodPickerTitleYear: '选择统计年份',
+    periodPickerSelectMonth: '选择月份',
+    periodPickerYearHeading: '{year} 年',
+    periodPickerToday: '🕒 回到本月',
+    periodPickerApplyYear: '应用所选年份',
+    periodPickerMonthUnit: '{m}月'
   },
   en: {
     defaultNotebookTitle: 'Personal Finance',
@@ -694,7 +708,14 @@ export const TRANSLATIONS = {
     budgetPreviewLine: 'Preview available: {avail} ({pct}% of budget)',
     budgetCatTitle: 'Category Spending vs Budget',
     budgetCatEmpty: 'No expenses recorded this month',
-    budgetCatOfBudget: '{pct}% of budget'
+    budgetCatOfBudget: '{pct}% of budget',
+    periodPickerTitleMonth: 'Select Year & Month',
+    periodPickerTitleYear: 'Select Year',
+    periodPickerSelectMonth: 'Select Month',
+    periodPickerYearHeading: '{year}',
+    periodPickerToday: '🕒 Current Month',
+    periodPickerApplyYear: 'Apply Year',
+    periodPickerMonthUnit: 'M{m}'
   },
   ja: {
     defaultNotebookTitle: 'パーソナル家計簿',
@@ -925,7 +946,14 @@ export const TRANSLATIONS = {
     budgetPreviewLine: '変更後の利用可能額：{avail}（予算使用率 {pct}%）',
     budgetCatTitle: '今月のカテゴリ別予算比率',
     budgetCatEmpty: '今月の支出記録はありません',
-    budgetCatOfBudget: '予算比 {pct}%'
+    budgetCatOfBudget: '予算比 {pct}%',
+    periodPickerTitleMonth: '年・月を選択',
+    periodPickerTitleYear: '統計年を選択',
+    periodPickerSelectMonth: '月を選択',
+    periodPickerYearHeading: '{year} 年',
+    periodPickerToday: '🕒 今月に戻る',
+    periodPickerApplyYear: 'この年を適用',
+    periodPickerMonthUnit: '{m}月'
   },
   ko: {
     defaultNotebookTitle: '개인 가계부',
@@ -1156,7 +1184,14 @@ export const TRANSLATIONS = {
     budgetPreviewLine: '변경 후 사용 가능액: {avail} (예산 사용률 {pct}%)',
     budgetCatTitle: '이번 달 카테고리별 예산 비중',
     budgetCatEmpty: '이번 달 지출 내역이 없습니다',
-    budgetCatOfBudget: '예산의 {pct}%'
+    budgetCatOfBudget: '예산의 {pct}%',
+    periodPickerTitleMonth: '연도 및 월 선택',
+    periodPickerTitleYear: '통계 연도 선택',
+    periodPickerSelectMonth: '월 선택',
+    periodPickerYearHeading: '{year}년',
+    periodPickerToday: '🕒 이번 달로',
+    periodPickerApplyYear: '선택한 연도 적용',
+    periodPickerMonthUnit: '{m}월'
   }
 };
 

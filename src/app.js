@@ -2412,6 +2412,129 @@ function shiftStatsPeriod(delta) {
   }
 }
 
+let periodPickerMode = 'month'; // 'month' | 'year'
+let periodPickerDraftYear = new Date().getFullYear();
+
+function getPeriodPickerMonthLabel(m) {
+  if (activeLang === 'en') {
+    return new Date(2026, m - 1, 1).toLocaleDateString('en-US', { month: 'short' });
+  }
+  return tr('periodPickerMonthUnit', { m });
+}
+
+function getPeriodPickerYearRange(centerYear) {
+  const nowYear = new Date().getFullYear();
+  let minY = nowYear - 5;
+  let maxY = nowYear + 1;
+  (state.transactions || []).forEach(t => {
+    if (typeof t?.date === 'string' && /^\d{4}-/.test(t.date)) {
+      const y = parseInt(t.date.slice(0, 4), 10);
+      if (y >= 1970 && y <= 2100) {
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  });
+  if (centerYear < minY) minY = centerYear - 2;
+  if (centerYear > maxY) maxY = centerYear + 1;
+  const years = [];
+  for (let y = maxY; y >= minY; y--) years.push(y);
+  return years;
+}
+
+function renderPeriodPickerModal() {
+  const isYearOnly = periodPickerMode === 'year';
+  const now = new Date();
+  const realYear = now.getFullYear();
+  const realMonth = now.getMonth() + 1;
+  const curSelYear = viewDate.getFullYear();
+  const curSelMonth = viewDate.getMonth() + 1;
+
+  const titleEl = document.getElementById('periodPickerTitle');
+  if (titleEl) {
+    titleEl.textContent = tr(isYearOnly ? 'periodPickerTitleYear' : 'periodPickerTitleMonth');
+  }
+  const headingEl = document.getElementById('periodPickerYearHeading');
+  if (headingEl) {
+    headingEl.textContent = tr('periodPickerYearHeading', { year: periodPickerDraftYear });
+  }
+
+  document.getElementById('periodPickerMonthSection')?.classList.toggle('view-hidden', isYearOnly);
+  document.getElementById('periodPickerApplyYearBtn')?.classList.toggle('view-hidden', !isYearOnly);
+
+  const yearGrid = document.getElementById('periodPickerYearGrid');
+  if (yearGrid) {
+    const years = getPeriodPickerYearRange(periodPickerDraftYear);
+    yearGrid.innerHTML = years.map(y => {
+      const active = y === periodPickerDraftYear;
+      const dot = y === realYear ? '<span class="period-today-dot"></span>' : '';
+      return `<button type="button" class="period-year-chip ${active ? 'active' : ''}" onclick="selectPeriodPickerYear(${y})">${y}${dot}</button>`;
+    }).join('');
+  }
+
+  const monthGrid = document.getElementById('periodPickerMonthGrid');
+  if (monthGrid && !isYearOnly) {
+    monthGrid.innerHTML = Array.from({ length: 12 }, (_, idx) => {
+      const m = idx + 1;
+      const active = periodPickerDraftYear === curSelYear && m === curSelMonth;
+      const dot = periodPickerDraftYear === realYear && m === realMonth ? '<span class="period-today-dot"></span>' : '';
+      return `<button type="button" class="period-month-cell ${active ? 'active' : ''}" onclick="selectPeriodPickerMonth(${m})">${escapeHtml(getPeriodPickerMonthLabel(m))}${dot}</button>`;
+    }).join('');
+  }
+}
+
+function openPeriodPicker(source = 'month') {
+  periodPickerMode = (source === 'stats' && statsMode === 'year') ? 'year' : 'month';
+  periodPickerDraftYear = periodPickerMode === 'year' ? annualYear : viewDate.getFullYear();
+  renderPeriodPickerModal();
+  document.getElementById('periodPickerModal')?.classList.add('open');
+}
+
+function closePeriodPicker() {
+  document.getElementById('periodPickerModal')?.classList.remove('open');
+}
+
+function handlePeriodPickerBackdrop(e) {
+  if (e.target.id === 'periodPickerModal') closePeriodPicker();
+}
+
+function stepPeriodPickerYear(delta) {
+  periodPickerDraftYear = Math.max(1970, Math.min(2100, periodPickerDraftYear + delta));
+  renderPeriodPickerModal();
+}
+
+function selectPeriodPickerYear(y) {
+  periodPickerDraftYear = y;
+  if (periodPickerMode === 'year') {
+    annualYear = y;
+    render();
+    closePeriodPicker();
+  } else {
+    renderPeriodPickerModal();
+  }
+}
+
+function selectPeriodPickerMonth(m) {
+  viewDate = new Date(periodPickerDraftYear, m - 1, 1);
+  annualYear = periodPickerDraftYear;
+  render();
+  closePeriodPicker();
+}
+
+function confirmPeriodPickerYear() {
+  annualYear = periodPickerDraftYear;
+  render();
+  closePeriodPicker();
+}
+
+function jumpPeriodToToday() {
+  const now = new Date();
+  viewDate = new Date(now.getFullYear(), now.getMonth(), 1);
+  annualYear = now.getFullYear();
+  render();
+  closePeriodPicker();
+}
+
 function setListTab(tab) {
   listTab = tab;
   document.getElementById('tabByDate').classList.toggle('active', tab === 'date');
@@ -4523,6 +4646,14 @@ Object.assign(window, {
   shiftYear,
   setStatsMode,
   shiftStatsPeriod,
+  openPeriodPicker,
+  closePeriodPicker,
+  handlePeriodPickerBackdrop,
+  stepPeriodPickerYear,
+  selectPeriodPickerYear,
+  selectPeriodPickerMonth,
+  confirmPeriodPickerYear,
+  jumpPeriodToToday,
   setRecurringType,
   startEditRec,
   cancelEditRec,
@@ -4583,6 +4714,31 @@ if (!redirected) {
   if (document.body) {
     document.body.classList.toggle('ios-standalone', isStandaloneMode() && isIosDevice());
   }
+
+  // 手機版防止雙擊放大（保留按鈕與輸入框的快速連點反應）
+  (function preventMobileDoubleTapZoom() {
+    let lastTouchEndAt = 0;
+    const interactiveSelector = 'button, a, input, select, textarea, label, [role="button"]';
+    document.addEventListener('touchend', event => {
+      if (window.innerWidth > 768) return;
+      if (event.touches.length > 0) return;
+      const target = event.target;
+      const isInteractive = target && target.closest && target.closest(interactiveSelector);
+      const now = Date.now();
+      if (!isInteractive && now - lastTouchEndAt <= 300) {
+        event.preventDefault();
+      }
+      lastTouchEndAt = now;
+    }, { passive: false });
+    document.addEventListener('dblclick', event => {
+      if (window.innerWidth > 768) return;
+      const target = event.target;
+      const isInteractive = target && target.closest && target.closest(interactiveSelector);
+      if (!isInteractive) {
+        event.preventDefault();
+      }
+    }, { passive: false });
+  })();
   applyTheme(themePref);
   applyFontSize(fontSizePref);
   applyStaticTranslations();
