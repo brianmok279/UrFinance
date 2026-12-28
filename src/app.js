@@ -273,7 +273,7 @@ function applyTheme(pref) {
 
   const meta = document.getElementById('themeColorMeta') || document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', effective === 'light' ? '#f4f6f9' : '#141518');
+    meta.setAttribute('content', effective === 'light' ? '#fcfaf5' : '#121418');
   }
 
   document.getElementById('themeBtnSystem')?.classList.toggle('active', safe === 'system');
@@ -2793,41 +2793,60 @@ function parseNoteAndTags(rawNote) {
 }
 
 function getThemePieHoleColor(canvasId) {
-  const varName = canvasId === 'annualPieChart' ? '--bg-app' : '--bg-panel';
+  const varName = canvasId === 'annualPieChart' ? '--bg-row' : '--bg-panel';
   try {
     const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
     if (val) return val;
   } catch {}
   return resolveEffectiveTheme() === 'light'
-    ? (canvasId === 'annualPieChart' ? '#f4f6f9' : '#ffffff')
-    : (canvasId === 'annualPieChart' ? '#141518' : '#1d1f24');
+    ? (canvasId === 'annualPieChart' ? '#faf6ee' : '#ffffff')
+    : (canvasId === 'annualPieChart' ? '#222630' : '#1c1f27');
 }
 
 function drawPieChart(catEntries, totalExpense, canvasId = 'pieChart', holeColor) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
+  const isLight = resolveEffectiveTheme() === 'light';
   const resolvedHole = holeColor || getThemePieHoleColor(canvasId);
-  const ctx = canvas.getContext('2d');
-  const size = canvas.width;
-  const cx = size / 2;
-  const cy = size / 2;
-  const radius = size / 2 - 6;
-
-  ctx.clearRect(0, 0, size, size);
 
   if (!catEntries.length || totalExpense <= 0) {
     canvas.style.display = 'none';
     return;
   }
 
-  canvas.style.display = 'block';
-  let startAngle = -Math.PI / 2;
+  const isNarrow = typeof window !== 'undefined' && window.innerWidth <= 768;
+  const cssSize = isNarrow ? 200 : 220;
+  const dpr = Math.max((typeof window !== 'undefined' ? window.devicePixelRatio : 1) || 1, 2);
 
+  canvas.style.display = 'block';
+  canvas.style.width = `${cssSize}px`;
+  canvas.style.height = `${cssSize}px`;
+  const targetPx = Math.round(cssSize * dpr);
+  if (canvas.width !== targetPx || canvas.height !== targetPx) {
+    canvas.width = targetPx;
+    canvas.height = targetPx;
+  }
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssSize, cssSize);
+  ctx.lineJoin = 'round';
+
+  const cx = cssSize / 2;
+  const cy = cssSize / 2;
+  const outerR = cssSize / 2 - 8;
+  const innerR = outerR * 0.62;
+  const borderColor = isLight ? '#18181b' : '#3a3f4b';
+  const labelColor = isLight ? '#18181b' : '#ffffff';
+  const amountColor = isLight ? '#e11d48' : '#f43f5e';
+
+  let startAngle = -Math.PI / 2;
   catEntries.forEach(([, amt], idx) => {
     const slice = (amt / totalExpense) * Math.PI * 2;
+    if (slice <= 0) return;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, radius, startAngle, startAngle + slice);
+    ctx.arc(cx, cy, outerR, startAngle, startAngle + slice);
     ctx.closePath();
     ctx.fillStyle = PIE_COLORS[idx % PIE_COLORS.length];
     ctx.fill();
@@ -2837,10 +2856,52 @@ function drawPieChart(catEntries, totalExpense, canvasId = 'pieChart', holeColor
     startAngle += slice;
   });
 
+  // Crisp outer ring border
   ctx.beginPath();
-  ctx.arc(cx, cy, radius * 0.52, 0, Math.PI * 2);
+  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = borderColor;
+  ctx.stroke();
+
+  // Spacious center donut hole
+  ctx.beginPath();
+  ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
   ctx.fillStyle = resolvedHole;
   ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = borderColor;
+  ctx.stroke();
+
+  // Razor-sharp center typography with auto-fit width protection
+  const maxTextWidth = innerR * 1.72;
+  const fontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const centerTitle = canvasId === 'annualPieChart' && statsMode === 'year'
+    ? tr('yearTotalExpense')
+    : tr('expensesLabel');
+  ctx.fillStyle = labelColor;
+  ctx.font = `800 13px ${fontStack}`;
+  ctx.fillText(centerTitle, cx, cy - 18, maxTextWidth);
+
+  const amtText = totalExpense >= 10000
+    ? `$${Math.round(totalExpense).toLocaleString('en-US')}`
+    : fmt(totalExpense);
+  let amtSize = cssSize >= 210 ? 19 : 17;
+  ctx.font = `900 ${amtSize}px ${fontStack}`;
+  while (ctx.measureText(amtText).width > maxTextWidth && amtSize > 12) {
+    amtSize -= 1;
+    ctx.font = `900 ${amtSize}px ${fontStack}`;
+  }
+  ctx.fillStyle = amountColor;
+  ctx.fillText(amtText, cx, cy + 4, maxTextWidth);
+
+  ctx.fillStyle = labelColor;
+  ctx.globalAlpha = isLight ? 0.72 : 0.88;
+  ctx.font = `700 11px ${fontStack}`;
+  ctx.fillText(tr('mainCatCount', { n: catEntries.length }), cx, cy + 25, maxTextWidth);
+  ctx.globalAlpha = 1;
 }
 
 function renderAnnualView(now) {
