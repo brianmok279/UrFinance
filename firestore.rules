@@ -1,0 +1,218 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection users (ID: {userId} == auth.uid) -> fields:
+//   ownerId: string (required, immutable, == userId, size <= 128),
+//   displayName: string (required, size <= 40),
+//   hasSetDisplayName: bool (required),
+//   budget: number (required, >= 0 && <= 1000000000),
+//   customCategories: list<string> (required, size <= 300, unique),
+//   hiddenCategories: list<string> (required, size <= 100, unique),
+//   categoryIcons: map<string, string> (optional, size <= 100),
+//   brandIcon: string (optional, size <= 12000),
+//   updatedAt: string (required, ISO-8601, size <= 40)
+// - Collection transactions (ID: auto-generated) -> fields:
+//   ownerId: string (required, immutable, == auth.uid, size <= 128),
+//   type: string (required, 'expense' | 'income'),
+//   amount: number (required, > 0 && <= 1000000000),
+//   category: string (required, 1..80 chars),
+//   date: string (required, YYYY-MM-DD),
+//   note: string (required, size <= 300),
+//   isRecurring: bool (required),
+//   source: string (required, 'manual' | 'csv' | 'recurring'),
+//   createdAt: string (required, immutable, ISO-8601, size <= 40)
+// - Collection recurringRules (ID: auto-generated) -> fields:
+//   ownerId: string (required, immutable, == auth.uid, size <= 128),
+//   type: string (optional, 'expense' | 'income'),
+//   name: string (required, 1..80 chars),
+//   amount: number (required, > 0 && <= 1000000000),
+//   category: string (required, 1..80 chars),
+//   dayOfMonth: int (required, 1..31),
+//   generatedMonths: list<string> (required, size <= 240, unique),
+//   lastGeneratedMonth: string (required, '' or YYYY-MM),
+//   createdAt: string (required, immutable, ISO-8601, size <= 40)
+//
+// Access Matrix:
+// - users/{userId}: get/delete: owner only; list: denied; create: owner only (ownerId == userId); update: owner only (immutable: ownerId)
+// - transactions/{transactionId}: get/list/delete: owner only (resource.data.ownerId == auth.uid); create: authenticated owner (ownerId == auth.uid); update: owner only (immutable: ownerId, createdAt)
+// - recurringRules/{ruleId}: get/list/delete: owner only (resource.data.ownerId == auth.uid); create: authenticated owner (ownerId == auth.uid); update: owner only (immutable: ownerId, createdAt)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidIsoTimestamp(val) {
+      return val is string
+        && val.size() >= 19
+        && val.size() <= 40
+        && val.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$");
+    }
+
+    function isValidDateString(val) {
+      return val is string
+        && val.size() == 10
+        && val.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$");
+    }
+
+    function isValidMonthOrEmpty(val) {
+      return val is string
+        && (val == "" || (val.size() == 7 && val.matches("^[0-9]{4}-[0-9]{2}$")));
+    }
+
+    function isValidUserProfile(data) {
+      return hasRequiredFields(data, [
+          'ownerId', 'displayName', 'hasSetDisplayName', 'budget',
+          'customCategories', 'hiddenCategories', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'ownerId', 'displayName', 'hasSetDisplayName', 'budget',
+          'customCategories', 'hiddenCategories', 'categoryIcons', 'brandIcon', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.displayName is string
+        && data.displayName.size() <= 40
+        && data.hasSetDisplayName is bool
+        && data.budget is number
+        && data.budget >= 0
+        && data.budget <= 1000000000
+        && data.customCategories is list
+        && data.customCategories.size() <= 300
+        && data.customCategories.toSet().size() == data.customCategories.size()
+        && data.hiddenCategories is list
+        && data.hiddenCategories.size() <= 100
+        && data.hiddenCategories.toSet().size() == data.hiddenCategories.size()
+        && (!('categoryIcons' in data) || (data.categoryIcons is map && data.categoryIcons.size() <= 100))
+        && (!('brandIcon' in data) || (data.brandIcon is string && data.brandIcon.size() <= 12000))
+        && data.updatedAt is string
+        && data.updatedAt.size() >= 19
+        && data.updatedAt.size() <= 40
+        && data.updatedAt.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$");
+    }
+
+    function isValidTransaction(data) {
+      return hasRequiredFields(data, [
+          'ownerId', 'type', 'amount', 'category', 'date',
+          'note', 'isRecurring', 'source', 'createdAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'ownerId', 'type', 'amount', 'category', 'date',
+          'note', 'isRecurring', 'source', 'createdAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.type is string
+        && data.type in ['expense', 'income']
+        && data.amount is number
+        && data.amount > 0
+        && data.amount <= 1000000000
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 80
+        && isValidDateString(data.date)
+        && data.note is string
+        && data.note.size() <= 300
+        && data.isRecurring is bool
+        && data.source is string
+        && data.source in ['manual', 'csv', 'recurring']
+        && data.createdAt is string
+        && data.createdAt.size() >= 19
+        && data.createdAt.size() <= 40
+        && data.createdAt.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$");
+    }
+
+    function isValidRecurringRule(data) {
+      return hasRequiredFields(data, [
+          'ownerId', 'name', 'amount', 'category', 'dayOfMonth',
+          'generatedMonths', 'lastGeneratedMonth', 'createdAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'ownerId', 'type', 'name', 'amount', 'category', 'dayOfMonth',
+          'generatedMonths', 'lastGeneratedMonth', 'createdAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && (!('type' in data) || (data.type is string && data.type in ['expense', 'income']))
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.amount is number
+        && data.amount > 0
+        && data.amount <= 1000000000
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 80
+        && data.dayOfMonth is int
+        && data.dayOfMonth >= 1
+        && data.dayOfMonth <= 31
+        && data.generatedMonths is list
+        && data.generatedMonths.size() <= 240
+        && data.generatedMonths.toSet().size() == data.generatedMonths.size()
+        && isValidMonthOrEmpty(data.lastGeneratedMonth)
+        && data.createdAt is string
+        && data.createdAt.size() >= 19
+        && data.createdAt.size() <= 40
+        && data.createdAt.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$");
+    }
+
+    match /users/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.ownerId == userId
+        && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId)
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidUserProfile(request.resource.data);
+    }
+
+    match /transactions/{transactionId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidTransaction(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidTransaction(request.resource.data);
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /recurringRules/{ruleId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidRecurringRule(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidRecurringRule(request.resource.data);
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}

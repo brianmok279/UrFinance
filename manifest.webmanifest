@@ -1,0 +1,103 @@
+{
+  "id": "./",
+  "name": "個人記帳本",
+  "short_name": "記帳本",
+  "description": "支援 Google 帳號登入與跨裝置同步的個人收支記帳、月預算、定期支出與年度統計記帳本",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#141518",
+  "theme_color": "#141518",
+  "categories": [
+    "finance",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "新增支出",
+      "short_name": "記支出",
+      "description": "快速新增一筆支出紀錄",
+      "url": "./index.html?action=add-expense",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "新增收入",
+      "short_name": "記收入",
+      "description": "快速新增一筆收入紀錄",
+      "url": "./index.html?action=add-income",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "每月定期收支",
+      "short_name": "定期收支",
+      "description": "管理每月固定支出與定期收入",
+      "url": "./index.html?view=recurring",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "收支統計",
+      "short_name": "統計",
+      "description": "檢視月份與年度收支比例與分類統計",
+      "url": "./index.html?view=annual",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

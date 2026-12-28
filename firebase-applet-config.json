@@ -1,0 +1,11 @@
+{
+  "apiKey": "AIzaSyA0aKPlX25b1qz1H8yoPvEymT6zHy1uhi8",
+  "appId": "1:513029446895:web:b6ccad3366d7712a3a4f1a",
+  "authDomain": "exemplary-composition-1lhpf.firebaseapp.com",
+  "messagingSenderId": "513029446895",
+  "projectId": "exemplary-composition-1lhpf",
+  "projectNumber": "513029446895",
+  "storageBucket": "exemplary-composition-1lhpf.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "finance-tracker-db"
+}

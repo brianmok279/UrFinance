@@ -2,12 +2,26 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="支援 Google 帳號登入與跨裝置同步的個人收支記帳、月預算追蹤、定期支出與年度統計記帳本" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Brian Finance" />
-  <meta name="theme-color" content="#141518" />
-  <title>Brian Finance</title>
+  <meta name="apple-mobile-web-app-title" content="個人記帳本" id="metaAppTitle" />
+  <meta name="theme-color" content="#141518" id="themeColorMeta" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <title>個人記帳本</title>
+  <script>
+    try {
+      var _fs = localStorage.getItem('finance_font_size_v1');
+      if (_fs === 'small' || _fs === 'medium' || _fs === 'large' || _fs === 'xlarge') {
+        document.documentElement.setAttribute('data-font-size', _fs);
+      }
+    } catch (e) {}
+  </script>
   <style>
     :root {
       --bg-app: #141518;
@@ -29,6 +43,70 @@
       --purple: #c084fc;
       --fab: #e11d63;
       --fab-hover: #be1250;
+      --input-border: #343842;
+      --btn-border: #383c46;
+      --track-bg: #2f333d;
+      --nav-hover: rgba(255, 255, 255, 0.03);
+      --nav-active: rgba(255, 255, 255, 0.05);
+      --chip-soft: rgba(255, 255, 255, 0.06);
+      --tag-bg: rgba(255, 255, 255, 0.08);
+      --tag-text: #e5e7eb;
+      --mobile-nav-bg: rgba(24, 25, 29, 0.96);
+      --modal-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+      --toast-bg: #23252b;
+      --handle-bg: #3f4450;
+      --brand-text: #e5e7eb;
+    }
+
+    :root[data-theme="light"] {
+      --bg-app: #f4f6f9;
+      --bg-sidebar: #ffffff;
+      --bg-panel: #ffffff;
+      --bg-row: #f1f5f9;
+      --bg-row-hover: #e2e8f0;
+      --line: #dbe2ea;
+      --line-soft: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --text-dim: #475569;
+      --text-mute: #64748b;
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.12);
+      --red: #e11d48;
+      --red-soft: rgba(225, 29, 72, 0.12);
+      --blue: #0284c7;
+      --blue-soft: rgba(2, 132, 199, 0.12);
+      --purple: #9333ea;
+      --fab: #e11d63;
+      --fab-hover: #be1250;
+      --input-border: #cbd5e1;
+      --btn-border: #cbd5e1;
+      --track-bg: #e2e8f0;
+      --nav-hover: rgba(15, 23, 42, 0.04);
+      --nav-active: rgba(15, 23, 42, 0.07);
+      --chip-soft: rgba(15, 23, 42, 0.06);
+      --tag-bg: rgba(15, 23, 42, 0.08);
+      --tag-text: #1e293b;
+      --mobile-nav-bg: rgba(255, 255, 255, 0.96);
+      --modal-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+      --toast-bg: #ffffff;
+      --handle-bg: #cbd5e1;
+      --brand-text: #0f172a;
+    }
+
+    :root[data-theme="light"] .btn-dark-primary,
+    :root[data-theme="light"] .btn-dark-blue,
+    :root[data-theme="light"] .cat-creator-btn,
+    :root[data-theme="light"] .pwa-toast-btn {
+      color: #ffffff;
+    }
+
+    :root[data-theme="light"] .btn-dark-warn,
+    :root[data-theme="light"] .offline-badge {
+      color: #b45309;
+    }
+
+    :root[data-theme="light"] .modal-backdrop {
+      background: rgba(15, 23, 42, 0.45);
     }
 
     * {
@@ -37,12 +115,33 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
     }
 
+    html {
+      font-size: 16px;
+    }
+
+    :root[data-font-size="small"] {
+      font-size: 14.5px;
+    }
+
+    :root[data-font-size="medium"] {
+      font-size: 16px;
+    }
+
+    :root[data-font-size="large"] {
+      font-size: 18px;
+    }
+
+    :root[data-font-size="xlarge"] {
+      font-size: 20px;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       background: var(--bg-app);
       color: var(--text);
       min-height: 100vh;
+      overscroll-behavior-y: none;
     }
 
     /* 桌面三欄佈局 */
@@ -56,7 +155,7 @@
     .sidebar {
       background: var(--bg-sidebar);
       border-right: 1px solid var(--line);
-      padding: 16px 0 24px;
+      padding: calc(16px + env(safe-area-inset-top)) 0 24px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -72,22 +171,39 @@
     }
 
     .brand-mark {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #f472b6, #9333ea 60%, #1e1b4b);
+      color: #ffffff;
       display: grid;
       place-items: center;
       font-size: 0.85rem;
       font-weight: 800;
       flex-shrink: 0;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .brand-mark:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 0 2px var(--blue);
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand-text {
       font-size: 0.78rem;
       font-weight: 800;
       letter-spacing: 0.08em;
-      color: #e5e7eb;
+      color: var(--brand-text);
     }
 
     .nav-item {
@@ -106,12 +222,12 @@
     }
 
     .nav-item:hover {
-      background: rgba(255, 255, 255, 0.03);
+      background: var(--nav-hover);
       color: var(--text);
     }
 
     .nav-item.active {
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--nav-active);
       color: var(--text);
       border-left-color: var(--text);
     }
@@ -142,7 +258,7 @@
 
     .nav-bar-track {
       height: 3px;
-      background: #2f333d;
+      background: var(--track-bg);
       border-radius: 2px;
       overflow: hidden;
     }
@@ -235,7 +351,6 @@
       font-size: 0.84rem;
       color: var(--text-dim);
       line-height: 1.55;
-      max-width: 460px;
     }
 
     .alert-body strong {
@@ -243,21 +358,6 @@
       color: var(--text);
       margin-bottom: 2px;
       font-size: 0.84rem;
-    }
-
-    .mascot-badge {
-      position: absolute;
-      right: 26px;
-      bottom: -14px;
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: #272930;
-      border: 2px solid #383c46;
-      display: grid;
-      place-items: center;
-      font-size: 1.7rem;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
 
     .hero-spend {
@@ -377,7 +477,7 @@
       width: 100%;
       padding: 9px 11px;
       border-radius: 6px;
-      border: 1px solid #343842;
+      border: 1px solid var(--input-border);
       background: var(--bg-app);
       color: var(--text);
       font-size: 0.88rem;
@@ -416,7 +516,7 @@
       width: 100%;
       padding: 9px 12px;
       border-radius: 6px;
-      border: 1px solid #383c46;
+      border: 1px solid var(--btn-border);
       background: var(--bg-row);
       color: var(--text);
       font-size: 0.82rem;
@@ -426,6 +526,63 @@
 
     .btn-dark-sec:hover {
       background: var(--bg-row-hover);
+    }
+
+    .danger-box {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .danger-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--red);
+      margin: 0 0 6px;
+    }
+
+    .danger-desc {
+      font-size: 0.76rem;
+      color: var(--text-mute);
+      line-height: 1.5;
+      margin: 0 0 10px;
+    }
+
+    .btn-dark-warn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-dark-warn:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.22);
+    }
+
+    .btn-dark-warn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-dark-danger {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-dark-danger:hover {
+      background: rgba(244, 63, 94, 0.24);
     }
 
     /* 右側交易明細欄 */
@@ -467,7 +624,7 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--chip-soft);
       color: var(--text-dim);
       white-space: nowrap;
     }
@@ -531,6 +688,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      cursor: pointer;
+      transition: background 0.14s ease;
     }
 
     .tx-row:hover {
@@ -554,8 +713,8 @@
     }
 
     .tag-pill {
-      background: rgba(255, 255, 255, 0.08);
-      color: #e5e7eb;
+      background: var(--tag-bg);
+      color: var(--tag-text);
       padding: 1px 6px;
       border-radius: 999px;
       font-size: 0.68rem;
@@ -573,7 +732,7 @@
     .tx-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
       font-variant-numeric: tabular-nums;
     }
@@ -586,17 +745,45 @@
     .tx-val.expense { color: var(--red); }
     .tx-val.income { color: var(--green); }
 
+    .edit-x,
     .del-x {
       border: none;
       background: transparent;
       color: var(--text-mute);
       font-size: 0.82rem;
       cursor: pointer;
-      padding: 2px 4px;
+      padding: 4px 5px;
+      border-radius: 4px;
+      line-height: 1;
+    }
+
+    .edit-x:hover {
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.12);
     }
 
     .del-x:hover {
       color: var(--red);
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    .tx-modal-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tx-modal-actions .btn-dark-primary {
+      flex: 1;
+      white-space: nowrap;
+    }
+
+    .tx-modal-actions .btn-dark-danger,
+    .tx-modal-actions .btn-dark-sec {
+      width: auto;
+      padding: 10px 14px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .empty-msg {
@@ -649,11 +836,13 @@
     .modal-box {
       width: 100%;
       max-width: 420px;
+      max-height: 92vh;
+      overflow-y: auto;
       background: var(--bg-panel);
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 18px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+      box-shadow: var(--modal-shadow);
     }
 
     .modal-head {
@@ -683,7 +872,7 @@
     .type-opt {
       padding: 8px;
       border-radius: 6px;
-      border: 1px solid #343842;
+      border: 1px solid var(--input-border);
       background: var(--bg-app);
       color: var(--text-dim);
       font-weight: 700;
@@ -736,18 +925,127 @@
       margin-right: 7px;
     }
 
+    .rec-edit-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      background: var(--blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .rec-edit-banner-cancel {
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: transparent;
+      color: var(--blue);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .rec-edit-banner-cancel:hover {
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .rec-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .rec-group-card {
+      background: var(--bg-app);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .rec-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .rec-group-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rec-group-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .rec-group-dot.expense { background: var(--red); }
+    .rec-group-dot.income { background: var(--green); }
+
+    .rec-group-count {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-mute);
+    }
+
+    .rec-group-total {
+      font-size: 0.84rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rec-group-total.expense { color: var(--red); }
+    .rec-group-total.income { color: var(--green); }
+
     .rec-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 0;
+      padding: 9px 8px;
+      margin: 0 -4px;
+      border-radius: 6px;
       border-bottom: 1px solid var(--line-soft);
       font-size: 0.82rem;
       gap: 8px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .rec-row:hover {
+      background: var(--bg-row);
+    }
+
+    .rec-row.editing {
+      background: var(--blue-soft);
+      outline: 1px solid rgba(56, 189, 248, 0.45);
     }
 
     .rec-row:last-child {
       border-bottom: none;
+    }
+
+    .rec-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .badge-status {
@@ -761,6 +1059,17 @@
     .badge-ok { background: var(--green-soft); color: var(--green); }
     .badge-wait { background: var(--blue-soft); color: var(--blue); }
 
+    .mini-edit {
+      border: none;
+      background: var(--blue-soft);
+      color: var(--blue);
+      padding: 4px 7px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .mini-del {
       border: none;
       background: var(--red-soft);
@@ -772,95 +1081,1788 @@
       cursor: pointer;
     }
 
-    /* 手機 / 窄螢幕響應式 */
-    @media (max-width: 960px) {
+    .tx-modal-actions .btn-dark-blue {
+      flex: 1;
+      white-space: nowrap;
+    }
+
+    /* 手機版專屬元素（桌面／平板預設隱藏） */
+    .mobile-bottom-nav,
+    .mobile-only-block,
+    .mobile-quick-entries-btn,
+    .mobile-entries-header {
+      display: none;
+    }
+
+    @keyframes sheetUp {
+      from {
+        transform: translateY(28px);
+        opacity: 0.7;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* 更多選單：外觀主題與語言設定區 */
+    .more-pref-box {
+      background: var(--bg-app);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pref-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pref-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pref-seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .pref-seg-group.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pref-seg-group.cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .pref-seg-group.cols-4 .pref-seg-btn {
+      padding: 7px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-pref-hint {
+      font-size: 0.7rem;
+      color: var(--text-mute);
+      line-height: 1.45;
+    }
+
+    .sync-pref-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .sync-cache-summary {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .sync-pref-btn {
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+    }
+
+    .sync-pref-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .pref-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .pref-seg-btn.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .pref-select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--input-border);
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    /* 行動版「更多」選單 Grid */
+    .more-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .more-tile {
+      border: 1px solid var(--line);
+      background: var(--bg-row);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 13px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .more-tile:hover {
+      background: var(--bg-row-hover);
+      border-color: var(--btn-border);
+    }
+
+    .more-tile-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .more-tile-sub {
+      font-size: 0.72rem;
+      color: var(--text-mute);
+    }
+
+    .more-tile.accent-blue {
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--blue);
+    }
+
+    /* PWA 狀態與安裝提示 */
+    .offline-badge {
+      margin-left: auto;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      white-space: nowrap;
+    }
+
+    .pwa-install-btn {
+      color: var(--blue);
+    }
+
+    .pwa-install-btn:hover {
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .pwa-toast {
+      position: fixed;
+      left: 16px;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      max-width: calc(100vw - 104px);
+      background: var(--toast-bg);
+      color: var(--text);
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      box-shadow: var(--modal-shadow);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 60;
+    }
+
+    .pwa-toast.show {
+      display: flex;
+    }
+
+    .pwa-toast-btn {
+      border: none;
+      background: var(--green);
+      color: #0b1910;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pwa-toast-close {
+      border: none;
+      background: transparent;
+      color: var(--text-mute);
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    /* 自訂分類控制列（主分類／子分類） */
+    .cat-hierarchy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cat-field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .cat-field-head label {
+      margin-bottom: 0;
+    }
+
+    .cat-scope-badge {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .cat-scope-badge.expense {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .cat-scope-badge.income {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .cat-select-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .cat-select-row select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cat-add-toggle {
+      border: 1px solid var(--btn-border);
+      background: var(--bg-row);
+      color: var(--blue);
+      border-radius: 6px;
+      padding: 0 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cat-add-toggle:hover {
+      background: var(--bg-row-hover);
+      border-color: var(--blue);
+    }
+
+    .cat-icon-preview-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--btn-border);
+      background: var(--bg-row);
+      color: var(--text);
+      display: inline-grid;
+      place-items: center;
+      font-size: 1.05rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      overflow: hidden;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .cat-icon-preview-btn:hover {
+      border-color: var(--blue);
+      background: var(--bg-row-hover);
+    }
+
+    .cat-icon-preview-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cat-icon-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      margin-right: 5px;
+      vertical-align: -3px;
+      font-size: 0.92rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .cat-icon-inline.is-img {
+      border-radius: 4px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .cat-icon-inline img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 主分類圖示設定與上傳 Modal */
+    .icon-editor-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+
+    .icon-preview-lg {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: var(--bg-row);
+      border: 1px solid #3a3e49;
+      display: grid;
+      place-items: center;
+      font-size: 1.75rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .icon-preview-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .icon-preview-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .icon-preview-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .icon-preview-mode {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    .icon-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .icon-action-btn {
+      border: 1px solid var(--btn-border);
+      background: var(--bg-row);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 9px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .icon-action-btn:hover {
+      border-color: var(--blue);
+      background: var(--bg-row-hover);
+      color: var(--blue);
+    }
+
+    .icon-emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .icon-emoji-opt {
+      height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--bg-app);
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .icon-emoji-opt:hover,
+    .icon-emoji-opt.active {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .cat-creator-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 6px;
+      background: var(--bg-app);
+      border: 1px solid var(--line);
+    }
+
+    .cat-level-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .cat-level-switch {
+      display: inline-flex;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .cat-level-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .cat-level-btn.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .cat-creator-context {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    .cat-creator-context strong {
+      color: var(--text);
+    }
+
+    .cat-creator-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cat-creator-row input {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+
+    .cat-creator-btn {
+      border: none;
+      border-radius: 6px;
+      background: var(--blue);
+      color: #081822;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 7px 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-creator-cancel {
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tx-cat-sep {
+      color: var(--text-mute);
+      margin: 0 4px;
+      font-weight: 400;
+    }
+
+    .tx-subcat-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      background: var(--chip-soft);
+      border: 1px solid var(--line);
+      padding: 1px 6px;
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+
+    .cat-sub-breakdown {
+      font-size: 0.7rem;
+      color: var(--text-mute);
+      margin-top: 3px;
+      padding-left: 15px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .cat-manage-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    .cat-manage-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-select-all-btn {
+      border: 1px solid var(--btn-border);
+      background: transparent;
+      color: var(--text-dim);
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cat-select-all-btn:hover {
+      color: var(--text);
+      border-color: #525866;
+    }
+
+    .cat-del-selected-btn {
+      border: none;
+      border-radius: 5px;
+      background: var(--red);
+      color: #ffffff;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-del-selected-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .cat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-row);
+      border: 1px solid var(--input-border);
+      color: var(--text);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .cat-chip.selected {
+      border-color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .cat-chip-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      color: inherit;
+      font-size: inherit;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cat-chip-check {
+      width: 13px;
+      height: 13px;
+      margin: 0;
+      padding: 0;
+      accent-color: var(--red);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .cat-chip-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-mute);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.72rem;
+      line-height: 1;
+    }
+
+    .cat-chip-btn:hover {
+      color: var(--text);
+    }
+
+    .cat-chip-btn.del:hover {
+      color: var(--red);
+    }
+
+    .cat-default-details {
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--line-soft);
+      font-size: 0.72rem;
+      color: var(--text-mute);
+    }
+
+    .cat-default-details summary {
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      list-style: none;
+    }
+
+    .cat-default-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .cat-restore-btn {
+      border: 1px solid var(--btn-border);
+      background: transparent;
+      color: var(--blue);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cat-restore-btn:hover {
+      border-color: var(--blue);
+    }
+
+    /* 年度統計頁面 */
+    .annual-year-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 2px 0 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .stats-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+
+    .stats-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .stats-mode-btn.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .rec-type-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-right: 4px;
+      vertical-align: 1px;
+    }
+
+    .rec-type-badge.expense {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .rec-type-badge.income {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .annual-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .annual-kpi {
+      background: var(--bg-app);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .annual-kpi-label {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .annual-kpi-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .annual-kpi-val.pos { color: var(--green); }
+    .annual-kpi-val.neg { color: var(--red); }
+
+    .annual-kpi-sub {
+      font-size: 0.68rem;
+      color: var(--text-mute);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .annual-section {
+      background: var(--bg-app);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .annual-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .ratio-bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 10px;
+    }
+
+    .ratio-bar-expense {
+      background: var(--red);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-bar-income {
+      background: var(--green);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .ratio-metric-box {
+      background: var(--bg-row);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ratio-metric-box span:first-child {
+      color: var(--text-dim);
+    }
+
+    .ratio-metric-box strong.neg { color: var(--red); }
+    .ratio-metric-box strong.pos { color: var(--green); }
+    .ratio-metric-box strong.blue { color: var(--blue); }
+
+    .monthly-bars {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 4px;
+      align-items: end;
+      height: 92px;
+      padding-top: 8px;
+    }
+
+    .monthly-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .monthly-pair {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 68px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .monthly-bar {
+      width: 7px;
+      min-height: 2px;
+      border-radius: 2px 2px 0 0;
+      transition: height 0.25s ease;
+    }
+
+    .monthly-bar.inc { background: var(--green); }
+    .monthly-bar.exp { background: var(--red); }
+
+    .monthly-lbl {
+      font-size: 0.64rem;
+      color: var(--text-mute);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .annual-cat-item {
+      background: var(--bg-row);
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .annual-cat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .annual-cat-track {
+      height: 4px;
+      background: var(--track-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .annual-cat-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* 個人化標題與 Google 帳號登入卡片 */
+    .brand-row {
+      cursor: pointer;
+    }
+
+    .brand-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .brand-edit-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-mute);
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .brand-edit-btn:hover {
+      color: var(--text);
+      background: var(--chip-soft);
+    }
+
+    .auth-box {
+      padding: 0 14px 12px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .google-signin-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--btn-border);
+      background: #ffffff;
+      color: #1f2937;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .google-signin-btn:hover {
+      background: #f3f4f6;
+    }
+
+    .google-signin-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .auth-hint {
+      font-size: 0.68rem;
+      color: var(--text-mute);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .auth-user-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 9px;
+    }
+
+    .auth-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--track-bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .auth-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .auth-name {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .auth-email {
+      font-size: 0.66rem;
+      color: var(--text-mute);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .auth-signout-btn {
+      border: 1px solid var(--btn-border);
+      background: transparent;
+      color: var(--text-dim);
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .auth-signout-btn:hover {
+      color: var(--red);
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+
+    .sync-bar {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+    }
+
+    .sync-status-text {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .sync-status-text.is-synced {
+      color: var(--green);
+    }
+
+    .sync-status-text.is-syncing {
+      color: var(--blue);
+    }
+
+    .sync-status-text.is-pending,
+    .sync-status-text.is-offline {
+      color: #f59e0b;
+    }
+
+    .sync-now-mini {
+      border: 1px solid var(--btn-border);
+      background: transparent;
+      color: var(--text-dim);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .sync-now-mini:hover {
+      color: var(--blue);
+      border-color: rgba(56, 189, 248, 0.5);
+      background: var(--blue-soft);
+    }
+
+    .sync-now-mini.has-pending {
+      color: #f59e0b;
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .sync-now-mini:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .auth-fallback-banner {
+      margin-top: 8px;
+      padding: 8px 9px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.72rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .auth-fallback-link {
+      display: inline-block;
+      margin-top: 5px;
+      color: var(--blue);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .name-preview {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      background: var(--bg-app);
+      border: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .name-preview strong {
+      color: var(--green);
+      font-size: 0.92rem;
+    }
+
+    .brand-icon-editor-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--line);
+    }
+
+    .brand-icon-editor-preview {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f472b6, #9333ea 60%, #1e1b4b);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid var(--btn-border);
+    }
+
+    .brand-icon-editor-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-icon-editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .brand-icon-editor-actions .icon-action-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 8px 10px;
+    }
+
+    /* 桌面三欄獨立捲動 (>= 1101px)：右邊明細欄作獨立捲動視窗，搜尋與分頁列固定於頂部 */
+    @media (min-width: 1101px) {
+      html, body {
+        height: 100%;
+        overflow: hidden;
+      }
+
       .shell {
-        grid-template-columns: 1fr;
+        height: 100vh;
+        min-height: 0;
+        overflow: hidden;
       }
 
-      .sidebar {
-        border-right: none;
-        border-bottom: 1px solid var(--line);
-        padding: 10px 0;
+      :root[data-font-size="large"] .shell {
+        grid-template-columns: 240px minmax(0, 1fr) 385px;
       }
 
-      .brand-row {
-        padding: 4px 16px 10px;
-        margin-bottom: 4px;
+      :root[data-font-size="xlarge"] .shell {
+        grid-template-columns: 256px minmax(0, 1fr) 410px;
       }
 
-      .nav-strip-scroll {
+      .sidebar,
+      .center-pane {
+        height: 100vh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--btn-border) transparent;
+      }
+
+      .right-pane {
+        height: 100vh;
+        overflow: hidden;
         display: flex;
-        overflow-x: auto;
-        padding: 0 10px;
-        gap: 6px;
+        flex-direction: column;
       }
 
-      .nav-item {
-        min-width: 132px;
-        border-left: none;
-        border-bottom: 2px solid transparent;
-        border-radius: 6px;
-        background: var(--bg-panel);
-        padding: 8px 10px;
+      .right-pane .filter-bar,
+      .right-pane .tabs-2 {
         flex-shrink: 0;
       }
 
-      .nav-item.active {
-        border-left-color: transparent;
-        border-bottom-color: var(--green);
+      .right-pane .tx-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--btn-border) transparent;
+      }
+    }
+
+    /* 平板／中型視窗雙欄自適應 (769px – 1100px) */
+    @media (max-width: 1100px) and (min-width: 769px) {
+      .shell {
+        grid-template-columns: 210px minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
       }
 
-      .nav-amt, .nav-bar-wrap {
-        padding-left: 0;
+      .sidebar {
+        grid-column: 1;
+        grid-row: 1 / 3;
       }
 
-      .nav-divider {
+      .center-pane {
+        grid-column: 2;
+        grid-row: 1;
+        padding: 14px 18px 20px;
+      }
+
+      .right-pane {
+        grid-column: 2;
+        grid-row: 2;
+        border-left: none;
+        border-top: 1px solid var(--line);
+      }
+    }
+
+    /* 手機原生 App 介面自適應 (<= 768px) */
+    @media (max-width: 768px) {
+      html, body {
+        min-height: 100dvh;
+      }
+
+      .shell {
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+      }
+
+      /* 頂部精簡黏性標題列 */
+      .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 25;
+        background: var(--bg-sidebar);
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        padding: calc(10px + env(safe-area-inset-top)) 0 6px;
+        gap: 2px;
+      }
+
+      body.ios-standalone .sidebar {
+        padding-top: calc(48px + env(safe-area-inset-top));
+      }
+
+      .brand-row {
+        padding: 4px 14px 8px;
+        margin-bottom: 2px;
+      }
+
+      .brand-text {
+        font-size: 0.92rem;
+        letter-spacing: 0.03em;
+      }
+
+      .auth-box {
+        padding: 2px 14px 6px;
+        margin-bottom: 0;
+        border-bottom: none;
+      }
+
+      .auth-hint {
+        display: none;
+      }
+
+      .google-signin-btn {
+        padding: 8px 12px;
+        font-size: 0.82rem;
+        min-height: 38px;
+      }
+
+      .auth-user-card {
+        padding: 6px 8px;
+      }
+
+      /* 行動版改用底部導覽列＋更多抽屜，隱藏舊的橫向捲動條 */
+      .nav-strip-scroll {
+        display: none;
+      }
+
+      /* 單一視窗切換：總覽/功能頁 vs 明細頁 */
+      body[data-mobile-pane="center"] .right-pane {
+        display: none;
+      }
+
+      body[data-mobile-pane="entries"] .center-pane {
         display: none;
       }
 
       .center-pane {
-        padding: 12px 14px 24px;
+        flex: 1;
+        padding: 12px 14px calc(86px + env(safe-area-inset-bottom));
       }
 
       .right-pane {
+        flex: 1;
         border-left: none;
-        border-top: 1px solid var(--line);
+        border-top: none;
+        background: var(--bg-app);
       }
 
       .tx-scroll {
-        padding-bottom: 96px;
+        padding: 8px 12px calc(88px + env(safe-area-inset-bottom));
+      }
+
+      /* 卡片與文字流體縮放 */
+      .month-bar {
+        padding: 4px 0 12px;
+        gap: 20px;
+        font-size: 0.92rem;
+      }
+
+      .month-arrow {
+        min-width: 38px;
+        min-height: 38px;
+        border-radius: 8px;
+        background: var(--bg-panel);
+        border: 1px solid var(--line);
+        color: var(--text);
+        display: inline-grid;
+        place-items: center;
+      }
+
+      .alert-card {
+        padding: 14px 15px;
+        margin-bottom: 18px;
+      }
+
+      .hero-spend {
+        margin: 4px 0 16px;
+      }
+
+      .hero-main {
+        font-size: clamp(1.45rem, 6.2vw, 1.95rem);
+      }
+
+      .hero-sub {
+        font-size: 0.8rem;
+        line-height: 1.45;
+      }
+
+      .summary-strip {
+        padding: 15px 16px;
+        border-radius: 10px;
+      }
+
+      /* 行動版總覽「查看本月明細」捷徑按鈕 */
+      .mobile-quick-entries-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 13px 15px;
+        margin-top: 4px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--bg-row);
+        color: var(--text);
+        font-size: 0.84rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .mobile-quick-entries-btn:active {
+        background: var(--bg-row-hover);
+      }
+
+      /* 行動版明細頁頂部月份＋快速篩選列 */
+      .mobile-entries-header {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px 8px;
+        background: var(--bg-sidebar);
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .mobile-entries-month {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .mobile-filter-pills {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+
+      .mobile-filter-chip {
+        border: 1px solid var(--line);
+        background: var(--bg-panel);
+        color: var(--text-dim);
+        border-radius: 8px;
+        padding: 7px 6px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .mobile-filter-chip.active {
+        border-color: var(--blue);
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+
+      .mobile-filter-chip.active.expense {
+        border-color: var(--red);
+        background: var(--red-soft);
+        color: var(--red);
+      }
+
+      .mobile-filter-chip.active.income {
+        border-color: var(--green);
+        background: var(--green-soft);
+        color: var(--green);
+      }
+
+      .filter-bar {
+        padding: 10px 12px;
+        background: var(--bg-sidebar);
+      }
+
+      /* 隱藏桌面懸浮 +，改由底部導覽中央按鈕取代 */
+      .fab {
+        display: none;
+      }
+
+      /* 行動版底部導覽列 */
+      .mobile-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: center;
+        background: var(--mobile-nav-bg);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--line);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      }
+
+      .mb-nav-btn {
+        border: none;
+        background: transparent;
+        color: var(--text-mute);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 4px 2px;
+        min-height: 48px;
+        font-size: 0.66rem;
+        font-weight: 700;
+        cursor: pointer;
+        border-radius: 8px;
+      }
+
+      .mb-nav-btn .mb-icon {
+        font-size: 1.15rem;
+        line-height: 1.1;
+      }
+
+      .mb-nav-btn.active {
+        color: var(--green);
+      }
+
+      .mb-nav-add {
+        position: relative;
+        top: -8px;
+        width: 50px;
+        height: 50px;
+        margin: 0 auto;
+        border-radius: 50%;
+        border: none;
+        background: var(--fab);
+        color: #ffffff;
+        font-size: 1.65rem;
+        line-height: 1;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(225, 29, 99, 0.45);
+      }
+
+      .mb-nav-add:active {
+        transform: scale(0.95);
+        background: var(--fab-hover);
+      }
+
+      /* 行動版 Modal 轉為原生底部抽屜（Bottom Sheet） */
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .modal-box {
+        max-width: 100%;
+        max-height: 88dvh;
+        border-radius: 16px 16px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
+        animation: sheetUp 0.18s ease-out;
+      }
+
+      .modal-box::before {
+        content: "";
+        display: block;
+        width: 36px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--handle-bg);
+        margin: 0 auto 12px;
+      }
+
+      /* 防止 iOS Safari 點擊輸入框自動放大並確保觸控面積 */
+      input:not([type="checkbox"]),
+      select {
+        font-size: max(16px, 1rem);
+        min-height: 42px;
+      }
+
+      .search-inline {
+        font-size: max(15px, 0.94rem) !important;
+        min-height: 32px !important;
+      }
+
+      .btn-dark-primary,
+      .btn-dark-blue,
+      .btn-dark-sec,
+      .btn-dark-warn,
+      .btn-dark-danger {
+        min-height: 44px;
+        font-size: 0.9rem;
+      }
+
+      .type-opt {
+        min-height: 42px;
+      }
+
+      .tx-row {
+        padding: 12px 13px;
+        border-radius: 8px;
+      }
+
+      /* 年度統計卡片在手機上以 2+1 緊湊排列 */
+      .annual-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .annual-kpis .annual-kpi:last-child {
+        grid-column: 1 / -1;
+      }
+
+      .ratio-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .monthly-bar {
+        width: 5px;
+      }
+
+      .cat-hierarchy-grid {
+        grid-template-columns: 1fr;
+      }
+
+      /* Toast 避開底部導覽列 */
+      .pwa-toast {
+        left: 12px;
+        right: 12px;
+        max-width: none;
+        bottom: calc(74px + env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (max-width: 420px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ratio-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* iOS 主畫面 Web App 模式：首屏即避開頂部狀態列漸層模糊區 */
+    @supports (-webkit-touch-callout: none) {
+      @media (max-width: 768px) and (display-mode: standalone) {
+        .sidebar {
+          padding-top: calc(48px + env(safe-area-inset-top));
+        }
       }
     }
   </style>
 </head>
-<body>
+<body data-mobile-pane="center">
   <div class="shell">
     <!-- 左側導覽 -->
     <aside class="sidebar">
-      <div class="brand-row">
-        <div class="brand-mark">B</div>
-        <div class="brand-text">BRIAN FINANCE</div>
+      <div class="brand-row" onclick="openNameModal()" title="點擊設定或更改記帳本名稱">
+        <div class="brand-mark" id="brandMark" role="button" tabindex="0" onclick="event.stopPropagation(); triggerBrandIconUpload()" title="點擊上傳或更換左上角圖示">記</div>
+        <div class="brand-text" id="brandText">個人記帳本</div>
+        <button type="button" class="brand-edit-btn" onclick="event.stopPropagation(); openNameModal()" title="修改名稱">✎</button>
+        <span id="offlineBadge" class="offline-badge view-hidden" title="目前為離線模式" data-i18n="offline">離線</span>
+      </div>
+
+      <div class="auth-box" id="authBox">
+        <div id="authSignedOutView">
+          <button type="button" id="btnGoogleSignIn" class="google-signin-btn" onclick="handleGoogleSignIn()">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.02c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.12A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.27A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.27V6.61H1.29a12 12 0 0 0 0 10.78l3.99-3.12z"/>
+              <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l3.99 3.12c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span data-i18n="signInGoogle">使用 Google 帳號登入</span>
+          </button>
+          <div class="auth-hint" data-i18n="signInHint">登入後即可跨裝置自動同步個人記帳資料與名稱設定</div>
+        </div>
+
+        <div id="authSignedInView" class="view-hidden">
+          <div class="auth-user-card">
+            <img id="authAvatarImg" class="auth-avatar view-hidden" alt="User avatar" referrerpolicy="no-referrer" />
+            <div id="authAvatarFallback" class="auth-avatar">U</div>
+            <div class="auth-meta">
+              <div class="auth-name" id="authUserName">已登入</div>
+              <div class="auth-email" id="authUserEmail"></div>
+            </div>
+            <button type="button" class="auth-signout-btn" onclick="handleGoogleSignOut()" data-i18n="signOut">登出</button>
+          </div>
+          <div class="sync-bar" id="syncStatusBar">
+            <span class="sync-status-text" id="syncStatusText" data-i18n="syncStatusCache">⚡ 本機快取</span>
+            <button type="button" class="sync-now-mini" id="btnSyncNowMini" onclick="syncCloudNow()" title="立即同步備份至雲端">🔄 <span data-i18n="syncShortBtn">同步</span></button>
+          </div>
+        </div>
+
+        <div id="authFallbackBanner" class="auth-fallback-banner view-hidden" role="alert">
+          <div id="authFallbackMsg">若內嵌視窗阻擋了 Google 登入彈窗，請改用新分頁開啟進行登入：</div>
+          <a id="authFallbackLink" class="auth-fallback-link" href="#" target="_blank" rel="noopener noreferrer">Open in Browser to Sign In</a>
+        </div>
       </div>
 
       <div class="nav-strip-scroll">
         <button type="button" class="nav-item active" id="navOverview" onclick="focusSection('overview')">
-          <div class="nav-top"><span>📊</span><span>Monthly overview</span></div>
+          <div class="nav-top"><span>📊</span><span data-i18n="navOverview">每月總覽</span></div>
           <div class="nav-amt pos" id="sideRemain">$0.00</div>
         </button>
 
         <button type="button" class="nav-item" id="navExpenses" onclick="focusSection('expenses')">
-          <div class="nav-top"><span>−</span><span>Expenses</span></div>
+          <div class="nav-top"><span>−</span><span data-i18n="navExpenses">支出</span></div>
           <div class="nav-amt neg" id="sideExpense">$0.00</div>
         </button>
 
         <button type="button" class="nav-item" id="navIncomes" onclick="focusSection('incomes')">
-          <div class="nav-top"><span>+</span><span>Incomes</span></div>
+          <div class="nav-top"><span>+</span><span data-i18n="navIncomes">收入</span></div>
           <div class="nav-amt pos" id="sideIncome">$0.00</div>
         </button>
 
         <button type="button" class="nav-item" id="navBudgets" onclick="editBudget()">
-          <div class="nav-top"><span>▦</span><span>Budgets</span></div>
+          <div class="nav-top"><span>▦</span><span data-i18n="navBudgets">預算</span></div>
           <div class="nav-bar-wrap">
             <div class="nav-bar-track">
               <div class="nav-bar-fill" id="sideBudgetBar"></div>
@@ -869,21 +2871,34 @@
         </button>
 
         <button type="button" class="nav-item" id="navPlanning" onclick="focusSection('recurring')">
-          <div class="nav-top"><span>📅</span><span>Planning (定期)</span></div>
+          <div class="nav-top"><span>📅</span><span data-i18n="navPlanning">定期收支</span></div>
         </button>
 
         <button type="button" class="nav-item" id="navChart" onclick="focusSection('chart')">
-          <div class="nav-top"><span>🥧</span><span>Category Chart</span></div>
+          <div class="nav-top"><span>🥧</span><span data-i18n="navChart">分類圖表</span></div>
+        </button>
+
+        <button type="button" class="nav-item" id="navAnnual" onclick="focusSection('annual')">
+          <div class="nav-top"><span>📈</span><span data-i18n="navStats">統計</span></div>
+          <div class="nav-amt pos" id="sideAnnualNet">$0.00</div>
         </button>
 
         <div class="nav-divider"></div>
 
         <button type="button" class="nav-item" id="navExport" onclick="focusSection('export')">
-          <div class="nav-top"><span>✉️</span><span>Export backup</span></div>
+          <div class="nav-top"><span>✉️</span><span data-i18n="navExport">匯出備份</span></div>
         </button>
 
         <button type="button" class="nav-item" id="navImport" onclick="focusSection('import')">
-          <div class="nav-top"><span>📥</span><span>Import backup</span></div>
+          <div class="nav-top"><span>📥</span><span data-i18n="navImport">匯入備份</span></div>
+        </button>
+
+        <button type="button" class="nav-item" id="navPreferences" onclick="openMoreSheet()">
+          <div class="nav-top"><span>🎨</span><span data-i18n="navPreferences">外觀與字體</span></div>
+        </button>
+
+        <button type="button" class="nav-item pwa-install-btn view-hidden" id="navInstallPwa" onclick="handleInstallPwa()">
+          <div class="nav-top"><span>📲</span><span id="installPwaLabel" data-i18n="installApp">安裝 App</span></div>
         </button>
       </div>
     </aside>
@@ -904,14 +2919,13 @@
         <!-- 預算／定期提醒卡片 -->
         <section class="alert-card" id="alertCard">
           <div class="alert-head">
-            <span id="alertTitle">Budget &amp; Recurring Status</span>
-            <button type="button" class="dismiss-btn" onclick="editBudget()">SET BUDGET</button>
+            <span id="alertTitle" data-i18n="alertTitle">預算與定期狀態</span>
+            <button type="button" class="dismiss-btn" onclick="editBudget()" data-i18n="setBudgetBtn">設定預算</button>
           </div>
           <div class="alert-body" id="alertBody">
             <strong>Monthly budget</strong>
             設定本月預算以追蹤剩餘可花費金額與每日額度。
           </div>
-          <div class="mascot-badge">👾</div>
         </section>
 
         <!-- 核心 Left to spend 區 -->
@@ -923,60 +2937,104 @@
         <!-- 收入與支出摘要列 -->
         <section class="summary-stack">
           <div class="summary-strip" onclick="openModal('income')">
-            <span class="summary-strip-title">Income</span>
+            <span class="summary-strip-title" data-i18n="incomeLabel">收入</span>
             <span class="summary-strip-val pos" id="centerIncome">$0.00</span>
           </div>
           <div class="summary-strip" onclick="openModal('expense')">
-            <span class="summary-strip-title">Expenses</span>
+            <span class="summary-strip-title" data-i18n="expensesLabel">支出</span>
             <span class="summary-strip-val neg" id="centerExpense">$0.00</span>
           </div>
         </section>
+
+        <button type="button" class="mobile-quick-entries-btn" id="mobileQuickEntriesBtn" onclick="openMobileTab('entries')">
+          <span id="mobileQuickEntriesLabel">🧾 查看本月收支明細（0 筆）</span>
+          <span style="color:var(--text-mute);">→</span>
+        </button>
       </div>
 
-      <!-- 每月定期支出獨立畫面 -->
+      <!-- 每月定期收支獨立畫面 -->
       <section class="drawer-card view-hidden" id="recurringPageView">
         <h2 class="drawer-title">
-          <span>🔁 每月定期支出</span>
+          <span data-i18n="recPageTitle">🔁 每月定期收支</span>
           <span id="pendingRecLabel" style="font-size:0.74rem; color:var(--blue);"></span>
         </h2>
+        <div id="recEditBanner" class="rec-edit-banner view-hidden">
+          <span id="recEditBannerText">正在編輯定期項目</span>
+          <button type="button" class="rec-edit-banner-cancel" onclick="cancelEditRec()" data-i18n="cancelEditBtn">取消編輯</button>
+        </div>
         <form id="recForm" class="form-grid" style="margin-bottom:10px;">
+          <input type="hidden" id="recType" value="expense" />
+          <div class="full">
+            <div class="type-row" style="margin-bottom:0;">
+              <button type="button" id="recOptExpense" class="type-opt expense active" onclick="setRecurringType('expense')" data-i18n="recTypeExpense">定期支出 (-)</button>
+              <button type="button" id="recOptIncome" class="type-opt income" onclick="setRecurringType('income')" data-i18n="recTypeIncome">定期收入 (+)</button>
+            </div>
+          </div>
           <div>
-            <label>項目名稱</label>
+            <label data-i18n="itemName">項目名稱</label>
             <input type="text" id="recName" placeholder="如：房租、Netflix" required />
           </div>
           <div>
-            <label>金額</label>
+            <label data-i18n="amount">金額</label>
             <input type="number" id="recAmount" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" required />
           </div>
-          <div>
-            <label>分類</label>
-            <select id="recCategory">
-              <option value="Food & Drinks">🍽️ Food &amp; Drinks</option>
-              <option value="Housing & Bills">🏠 Housing &amp; Bills</option>
-              <option value="Subscriptions">📱 Subscriptions</option>
-              <option value="Transport">🚇 Transport</option>
-              <option value="Entertainment">🎮 Entertainment</option>
-              <option value="Other">📌 Other</option>
-            </select>
-          </div>
-          <div>
-            <label>每月扣款日 (1–31)</label>
-            <input type="number" id="recDay" min="1" max="31" inputmode="numeric" value="1" required />
+          <div class="full">
+            <div class="cat-field-head">
+              <label data-i18n="category">分類</label>
+              <span id="recCatScopeBadge" class="cat-scope-badge expense" data-i18n="expenseCategory">支出分類</span>
+            </div>
+            <div class="cat-hierarchy-grid">
+              <div>
+                <label for="recCategoryMain" data-i18n="mainCategory">主分類</label>
+                <div class="cat-select-row">
+                  <button type="button" id="recMainIconBtn" class="cat-icon-preview-btn" onclick="openIconModalForScope('rec')" title="點擊更換此主分類圖示">🏠</button>
+                  <select id="recCategoryMain" onchange="onMainCategoryChange('rec')"></select>
+                  <button type="button" class="cat-add-toggle" onclick="toggleCategoryCreator('rec', undefined, 'main')" data-i18n="addMainBtn">＋主分類</button>
+                </div>
+              </div>
+              <div>
+                <label for="recCategorySub" data-i18n="subCategory">子分類</label>
+                <div class="cat-select-row">
+                  <select id="recCategorySub"></select>
+                  <button type="button" class="cat-add-toggle" onclick="toggleCategoryCreator('rec', undefined, 'sub')" data-i18n="addSubBtn">＋子分類</button>
+                </div>
+              </div>
+            </div>
+            <div id="recCatCreator" class="cat-creator-box view-hidden">
+              <div class="cat-level-tabs">
+                <div class="cat-level-switch">
+                  <button type="button" id="recCatLevelMain" class="cat-level-btn active" onclick="setCategoryCreatorLevel('rec', 'main')" data-i18n="mainCategory">主分類</button>
+                  <button type="button" id="recCatLevelSub" class="cat-level-btn" onclick="setCategoryCreatorLevel('rec', 'sub')" data-i18n="subCategory">子分類</button>
+                </div>
+                <span id="recCatCreatorContext" class="cat-creator-context">管理支出主分類</span>
+              </div>
+              <div class="cat-creator-row">
+                <input type="text" id="recNewCategoryInput" placeholder="輸入新支出主分類名稱（如：醫療、寵物）" maxlength="36" onkeydown="handleCategoryInputKeydown(event, 'rec')" />
+                <button type="button" class="cat-creator-btn" onclick="addCustomCategory('rec')" data-i18n="addBtn">加入</button>
+                <button type="button" class="cat-creator-cancel" onclick="toggleCategoryCreator('rec', false)" data-i18n="closeBtn">關閉</button>
+              </div>
+              <div id="recCatManageArea"></div>
+            </div>
           </div>
           <div class="full">
-            <button type="submit" class="btn-dark-blue">新增每月定期支出</button>
+            <label id="recDayLabel" data-i18n="recDayLabelExp">每月扣款日 (1–31)</label>
+            <input type="number" id="recDay" min="1" max="31" inputmode="numeric" value="1" required />
+          </div>
+          <div class="full tx-modal-actions">
+            <button type="submit" id="recSubmitBtn" class="btn-dark-blue" data-i18n="recSubmitExp">新增每月定期支出</button>
+            <button type="button" id="recCancelEditBtn" class="btn-dark-sec view-hidden" onclick="cancelEditRec()" data-i18n="cancelEditBtn">取消編輯</button>
           </div>
         </form>
         <div id="recList"></div>
         <div class="page-actions">
-          <button type="button" class="btn-dark-sec" onclick="focusSection('overview')">← 返回總覽</button>
+          <button type="button" class="btn-dark-sec" onclick="focusSection('overview')" data-i18n="backOverview">← 返回總覽</button>
         </div>
       </section>
 
       <!-- 分類支出圓餅圖獨立畫面 -->
       <section class="drawer-card view-hidden" id="chartPageView">
         <h2 class="drawer-title">
-          <span>📊 Expenses by Category</span>
+          <span data-i18n="chartPageTitle">📊 本月支出分類</span>
           <span id="budgetCapText" style="font-size:0.74rem; color:var(--text-dim);"></span>
         </h2>
         <div class="pie-box">
@@ -984,48 +3042,151 @@
           <div id="categorySummary" class="pie-legend"></div>
         </div>
         <div class="page-actions">
-          <button type="button" class="btn-dark-sec" onclick="focusSection('overview')">← 返回總覽</button>
+          <button type="button" class="btn-dark-sec" onclick="focusSection('overview')" data-i18n="backOverview">← 返回總覽</button>
+        </div>
+      </section>
+
+      <!-- 統計獨立畫面（支援月份統計／年度統計切換） -->
+      <section class="drawer-card view-hidden" id="annualPageView">
+        <div class="stats-mode-switch" role="tablist" aria-label="統計範圍切換">
+          <button type="button" id="statsModeMonth" class="stats-mode-btn" onclick="setStatsMode('month')" data-i18n="statsMonthBtn">📅 月份統計</button>
+          <button type="button" id="statsModeYear" class="stats-mode-btn active" onclick="setStatsMode('year')" data-i18n="statsYearBtn">📆 年度統計</button>
+        </div>
+
+        <div class="annual-year-bar">
+          <button type="button" class="month-arrow" id="statsPrevBtn" onclick="shiftStatsPeriod(-1)" title="上一期">&lt;</button>
+          <div class="month-current">
+            <span id="statsPeriodIcon">📆</span>
+            <span id="annualYearLabel">2026 年度統計</span>
+          </div>
+          <button type="button" class="month-arrow" id="statsNextBtn" onclick="shiftStatsPeriod(1)" title="下一期">&gt;</button>
+        </div>
+
+        <div class="annual-kpis">
+          <div class="annual-kpi">
+            <div class="annual-kpi-label" id="statsIncomeLabel" data-i18n="yearTotalIncome">全年總收入</div>
+            <div class="annual-kpi-val pos" id="annualIncome">$0.00</div>
+            <div class="annual-kpi-sub" id="annualIncomeAvg">月均 $0.00</div>
+          </div>
+          <div class="annual-kpi">
+            <div class="annual-kpi-label" id="statsExpenseLabel" data-i18n="yearTotalExpense">全年總支出</div>
+            <div class="annual-kpi-val neg" id="annualExpense">$0.00</div>
+            <div class="annual-kpi-sub" id="annualExpenseAvg">月均 $0.00</div>
+          </div>
+          <div class="annual-kpi">
+            <div class="annual-kpi-label" id="statsNetLabel" data-i18n="yearNet">全年結餘</div>
+            <div class="annual-kpi-val pos" id="annualNet">$0.00</div>
+            <div class="annual-kpi-sub" id="annualTxCount">共 0 筆紀錄</div>
+          </div>
+        </div>
+
+        <div class="annual-section">
+          <div class="annual-section-head">
+            <span data-i18n="ratioTitle">⚖️ 支出收入比例</span>
+            <span id="annualRatioHeadline" style="font-size:0.74rem; color:var(--text-dim);"></span>
+          </div>
+          <div class="ratio-bar-track" aria-label="支出與收入比例條">
+            <div class="ratio-bar-expense" id="annualExpenseShareBar" style="width:0%;"></div>
+            <div class="ratio-bar-income" id="annualIncomeShareBar" style="width:0%;"></div>
+          </div>
+          <div class="ratio-metrics" id="annualRatioMetrics"></div>
+        </div>
+
+        <div class="annual-section">
+          <div class="annual-section-head">
+            <span id="statsTrendTitle" data-i18n="trendTitleYear">📈 各月收支趨勢</span>
+            <span style="font-size:0.7rem; color:var(--text-mute);"><span style="color:var(--green);">■</span> <span data-i18n="incomeLabel">收入</span>　<span style="color:var(--red);">■</span> <span data-i18n="expensesLabel">支出</span></span>
+          </div>
+          <div class="monthly-bars" id="annualMonthlyBars"></div>
+        </div>
+
+        <div class="annual-section">
+          <div class="annual-section-head">
+            <span id="statsCatTitle" data-i18n="catTitleYear">🥧 年度支出分類</span>
+            <span id="annualCatTotalLabel" style="font-size:0.74rem; color:var(--text-dim);"></span>
+          </div>
+          <div class="pie-box">
+            <canvas id="annualPieChart" width="180" height="180"></canvas>
+            <div id="annualCategorySummary" class="pie-legend"></div>
+          </div>
+        </div>
+
+        <div class="page-actions">
+          <button type="button" class="btn-dark-sec" onclick="focusSection('overview')" data-i18n="backOverview">← 返回總覽</button>
         </div>
       </section>
 
       <!-- 匯出備份專屬頁面 -->
       <section class="drawer-card view-hidden" id="exportPageView">
-        <h2 class="drawer-title"><span>✉️ Export backup</span></h2>
-        <p class="page-desc">
-          將你目前的月預算、所有收支明細以及每月定期支出設定匯出為 <strong>.json</strong> 備份檔，方便保存於 iCloud Drive 或更換裝置時還原。
+        <h2 class="drawer-title"><span data-i18n="exportTitle">✉️ 匯出備份</span></h2>
+        <p class="page-desc" data-i18n="exportDesc">
+          可將所有設定（月預算、自訂分類、每月定期收支與收支明細）匯出為 .json 完整備份，或將收支明細匯出為相容 Excel／Google Sheets 的 .csv 檔案。
         </p>
         <div class="page-actions">
-          <button type="button" class="btn-dark-primary" onclick="exportBackup()">匯出備份 (.json)</button>
-          <button type="button" class="btn-dark-sec" onclick="focusSection('overview')">← 返回總覽</button>
+          <button type="button" class="btn-dark-primary" onclick="exportBackup()" data-i18n="exportJsonBtn">匯出完整備份 (.json)</button>
+          <button type="button" class="btn-dark-blue" onclick="exportCsv()" data-i18n="exportCsvBtn">匯出收支明細 (.csv)</button>
+          <button type="button" class="btn-dark-sec" onclick="focusSection('overview')" data-i18n="backOverview">← 返回總覽</button>
         </div>
       </section>
 
       <!-- 匯入備份專屬頁面 -->
       <section class="drawer-card view-hidden" id="importPageView">
-        <h2 class="drawer-title"><span>📥 Import backup</span></h2>
-        <p class="page-desc">
-          選擇先前由 Brian Finance 匯出的 <strong>.json</strong> 備份檔以還原紀錄。請注意：匯入後會<strong>覆蓋目前本機的記帳資料</strong>。
+        <h2 class="drawer-title"><span data-i18n="importTitle">📥 匯入備份</span></h2>
+        <p class="page-desc" data-i18n="importDesc">
+          支援匯入 .json 完整備份檔（覆蓋帳號資料），或匯入 .csv 收支明細檔（支援 date,type,category,subcategory,amount,note 或中文欄位）。
         </p>
+        <div style="margin-bottom:12px;">
+          <label for="csvImportMode" data-i18n="csvImportModeLabel">CSV 匯入方式</label>
+          <select id="csvImportMode">
+            <option value="append" data-i18n="csvAppendOpt">附加至現有紀錄（保留原有資料）</option>
+            <option value="replace" data-i18n="csvReplaceOpt">覆蓋現有收支明細</option>
+          </select>
+        </div>
         <div class="page-actions">
-          <button type="button" class="btn-dark-blue" onclick="triggerImportBackup()">選擇備份檔 (.json)</button>
-          <button type="button" class="btn-dark-sec" onclick="focusSection('overview')">← 返回總覽</button>
+          <button type="button" class="btn-dark-blue" onclick="triggerImportBackup('json')" data-i18n="importJsonBtn">匯入完整備份 (.json)</button>
+          <button type="button" class="btn-dark-primary" onclick="triggerImportBackup('csv')" data-i18n="importCsvBtn">匯入收支明細 (.csv)</button>
+        </div>
+
+        <div class="danger-box">
+          <div class="danger-title" data-i18n="dangerTitle">🧹 資料清理與重置</div>
+          <p class="danger-desc" data-i18n="dangerDesc">
+            可單獨移除透過 CSV 匯入的紀錄（保留手動輸入與定期設定），或一鍵清空所有記帳資料並恢復預設狀態。建議操作前先匯出 .json 備份。
+          </p>
+          <div class="page-actions" style="margin-top:8px;">
+            <button type="button" id="btnRemoveCsvData" class="btn-dark-warn" onclick="removeCsvImportedData()">移除 CSV 匯入紀錄（目前 0 筆）</button>
+            <button type="button" id="btnClearAllData" class="btn-dark-danger" onclick="clearAllLocalData()">一鍵清空所有資料</button>
+            <button type="button" class="btn-dark-sec" onclick="focusSection('overview')" data-i18n="backOverview">← 返回總覽</button>
+          </div>
         </div>
       </section>
 
-      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="handleImportFile(event)" />
+      <input type="file" id="importFileInput" accept=".json,.csv,application/json,text/csv" style="display:none;" onchange="handleImportFile(event)" />
     </main>
 
     <!-- 右側交易明細欄 -->
     <section class="right-pane">
+      <div class="mobile-entries-header">
+        <div class="mobile-entries-month">
+          <button type="button" class="month-arrow" onclick="shiftMonth(-1)" title="上個月">&lt;</button>
+          <span id="mobileMonthLabel">December</span>
+          <button type="button" class="month-arrow" onclick="shiftMonth(1)" title="下個月">&gt;</button>
+        </div>
+        <div class="mobile-filter-pills">
+          <button type="button" id="mFilterAll" class="mobile-filter-chip active" onclick="setQuickFilter('all')" data-i18n="filterAll">全部</button>
+          <button type="button" id="mFilterExpense" class="mobile-filter-chip expense" onclick="setQuickFilter('expense')" data-i18n="filterExpense">支出</button>
+          <button type="button" id="mFilterIncome" class="mobile-filter-chip income" onclick="setQuickFilter('income')" data-i18n="filterIncome">收入</button>
+        </div>
+      </div>
+
       <div class="filter-bar">
         <span>🔍</span>
-        <input type="text" id="searchInput" class="search-inline" placeholder="Search notes or #tags..." oninput="render()" />
-        <span id="monthFilterPill" class="filter-pill">All entries</span>
+        <input type="text" id="searchInput" class="search-inline" data-i18n-placeholder="searchPlaceholder" placeholder="搜尋分類、備註或 #標籤..." oninput="render()" />
+        <span id="monthFilterPill" class="filter-pill">全部紀錄</span>
       </div>
 
       <div class="tabs-2">
-        <button type="button" id="tabByDate" class="tab-btn active" onclick="setListTab('date')">BY DATE</button>
-        <button type="button" id="tabByCategory" class="tab-btn" onclick="setListTab('category')">BY CATEGORY</button>
+        <button type="button" id="tabByDate" class="tab-btn active" onclick="setListTab('date')" data-i18n="tabByDate">依日期</button>
+        <button type="button" id="tabByCategory" class="tab-btn" onclick="setListTab('category')" data-i18n="tabByCategory">依分類</button>
       </div>
 
       <div id="txScroll" class="tx-scroll"></div>
@@ -1035,677 +3196,266 @@
   <!-- 懸浮新增按鈕 -->
   <button type="button" class="fab" onclick="openModal()" title="新增紀錄">+</button>
 
-  <!-- 新增紀錄 Modal -->
+  <!-- 新增／修改紀錄 Modal -->
   <div id="txModal" class="modal-backdrop" onclick="handleBackdropClick(event)">
     <div class="modal-box">
       <div class="modal-head">
-        <span>新增紀錄</span>
+        <span id="txModalTitle" data-i18n="txModalAdd">新增紀錄</span>
         <button type="button" class="close-btn" onclick="closeModal()">✕</button>
       </div>
 
       <form id="txForm">
         <input type="hidden" id="type" value="expense" />
         <div class="type-row">
-          <button type="button" id="optExpense" class="type-opt expense active" onclick="setModalType('expense')">支出 (-)</button>
-          <button type="button" id="optIncome" class="type-opt income" onclick="setModalType('income')">收入 (+)</button>
+          <button type="button" id="optExpense" class="type-opt expense active" onclick="setModalType('expense')" data-i18n="typeExpense">支出 (-)</button>
+          <button type="button" id="optIncome" class="type-opt income" onclick="setModalType('income')" data-i18n="typeIncome">收入 (+)</button>
         </div>
 
         <div class="form-grid">
           <div>
-            <label>金額</label>
+            <label data-i18n="amount">金額</label>
             <input type="number" id="amount" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" required />
           </div>
           <div>
-            <label>日期</label>
+            <label data-i18n="date">日期</label>
             <input type="date" id="date" required />
           </div>
           <div class="full">
-            <label>分類</label>
-            <select id="category">
-              <option value="Food & Drinks">🍽️ Food &amp; Drinks</option>
-              <option value="Transport">🚇 Transport</option>
-              <option value="Shopping">🛍️ Shopping</option>
-              <option value="Entertainment">🎮 Entertainment</option>
-              <option value="Housing & Bills">🏠 Housing &amp; Bills</option>
-              <option value="Subscriptions">📱 Subscriptions</option>
-              <option value="Salary / Income">💰 Salary / Income</option>
-              <option value="Other">📌 Other</option>
-            </select>
+            <div class="cat-field-head">
+              <label data-i18n="category">分類</label>
+              <span id="txCatScopeBadge" class="cat-scope-badge expense" data-i18n="expenseCategory">支出分類</span>
+            </div>
+            <div class="cat-hierarchy-grid">
+              <div>
+                <label for="categoryMain" data-i18n="mainCategory">主分類</label>
+                <div class="cat-select-row">
+                  <button type="button" id="txMainIconBtn" class="cat-icon-preview-btn" onclick="openIconModalForScope('tx')" title="點擊更換此主分類圖示">🍽️</button>
+                  <select id="categoryMain" onchange="onMainCategoryChange('tx')"></select>
+                  <button type="button" class="cat-add-toggle" onclick="toggleCategoryCreator('tx', undefined, 'main')" data-i18n="addMainBtn">＋主分類</button>
+                </div>
+              </div>
+              <div>
+                <label for="categorySub" data-i18n="subCategory">子分類</label>
+                <div class="cat-select-row">
+                  <select id="categorySub"></select>
+                  <button type="button" class="cat-add-toggle" onclick="toggleCategoryCreator('tx', undefined, 'sub')" data-i18n="addSubBtn">＋子分類</button>
+                </div>
+              </div>
+            </div>
+            <div id="txCatCreator" class="cat-creator-box view-hidden">
+              <div class="cat-level-tabs">
+                <div class="cat-level-switch">
+                  <button type="button" id="txCatLevelMain" class="cat-level-btn active" onclick="setCategoryCreatorLevel('tx', 'main')" data-i18n="mainCategory">主分類</button>
+                  <button type="button" id="txCatLevelSub" class="cat-level-btn" onclick="setCategoryCreatorLevel('tx', 'sub')" data-i18n="subCategory">子分類</button>
+                </div>
+                <span id="txCatCreatorContext" class="cat-creator-context">管理支出主分類</span>
+              </div>
+              <div class="cat-creator-row">
+                <input type="text" id="txNewCategoryInput" placeholder="輸入新支出主分類名稱（如：醫療、旅遊）" maxlength="36" onkeydown="handleCategoryInputKeydown(event, 'tx')" />
+                <button type="button" class="cat-creator-btn" onclick="addCustomCategory('tx')" data-i18n="addBtn">加入</button>
+                <button type="button" class="cat-creator-cancel" onclick="toggleCategoryCreator('tx', false)" data-i18n="closeBtn">關閉</button>
+              </div>
+              <div id="txCatManageArea"></div>
+            </div>
           </div>
           <div class="full">
-            <label>標籤與備註（例如：#午餐 朋友聚會）</label>
-            <input type="text" id="note" placeholder="#標籤 備註..." />
+            <label data-i18n="noteLabel">標籤與備註（例如：#午餐 朋友聚會）</label>
+            <input type="text" id="note" data-i18n-placeholder="notePlaceholder" placeholder="#標籤 備註..." />
           </div>
-          <div class="full">
-            <button type="submit" class="btn-dark-primary">儲存紀錄</button>
+          <div class="full tx-modal-actions">
+            <button type="submit" id="txSubmitBtn" class="btn-dark-primary" data-i18n="saveRecord">儲存紀錄</button>
+            <button type="button" id="txEditDeleteBtn" class="btn-dark-danger view-hidden" onclick="deleteEditingTx()" data-i18n="deleteBtn">刪除</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'toshl_lite_data_v1';
-    const PIE_COLORS = [
-      '#22c55e', '#38bdf8', '#f59e0b', '#f43f5e',
-      '#c084fc', '#2dd4bf', '#fb923c', '#94a3b8'
-    ];
-
-    let state = loadState();
-    let viewDate = new Date();
-    let listTab = 'date';
-    let rightFilter = 'all'; // 'all' | 'expense' | 'income'
-    let centerView = 'dashboard'; // 'dashboard' | 'recurring' | 'chart' | 'export' | 'import'
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed.transactions)) parsed.transactions = [];
-          if (!Array.isArray(parsed.recurring)) parsed.recurring = [];
-          return parsed;
-        }
-      } catch (e) {}
-      return { budget: 10000, transactions: [], recurring: [] };
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function fmt(num) {
-      return '$' + Number(num || 0).toLocaleString('en-HK', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function getMonthPrefix(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    }
-
-    function getMonthTitle(d) {
-      return d.toLocaleString('en-US', { month: 'long', year: 'numeric' });
-    }
-
-    function getLastDayOfMonth(year, monthIndex) {
-      return new Date(year, monthIndex + 1, 0).getDate();
-    }
-
-    function shiftMonth(delta) {
-      viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + delta, 1);
-      render();
-    }
-
-    function setListTab(tab) {
-      listTab = tab;
-      document.getElementById('tabByDate').classList.toggle('active', tab === 'date');
-      document.getElementById('tabByCategory').classList.toggle('active', tab === 'category');
-      render();
-    }
-
-    function updateCenterView() {
-      document.getElementById('mainDashboardView').classList.toggle('view-hidden', centerView !== 'dashboard');
-      document.getElementById('recurringPageView').classList.toggle('view-hidden', centerView !== 'recurring');
-      document.getElementById('chartPageView').classList.toggle('view-hidden', centerView !== 'chart');
-      document.getElementById('exportPageView').classList.toggle('view-hidden', centerView !== 'export');
-      document.getElementById('importPageView').classList.toggle('view-hidden', centerView !== 'import');
-    }
-
-    function focusSection(target) {
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-
-      if (target === 'recurring') {
-        centerView = 'recurring';
-        document.getElementById('navPlanning').classList.add('active');
-        updateCenterView();
-        render();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-
-      if (target === 'chart') {
-        centerView = 'chart';
-        document.getElementById('navChart').classList.add('active');
-        updateCenterView();
-        render();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-
-      if (target === 'export') {
-        centerView = 'export';
-        document.getElementById('navExport').classList.add('active');
-        updateCenterView();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-
-      if (target === 'import') {
-        centerView = 'import';
-        document.getElementById('navImport').classList.add('active');
-        updateCenterView();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-
-      centerView = 'dashboard';
-      updateCenterView();
-
-      if (target === 'overview') {
-        document.getElementById('navOverview').classList.add('active');
-        rightFilter = 'all';
-        render();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (target === 'expenses') {
-        document.getElementById('navExpenses').classList.add('active');
-        rightFilter = 'expense';
-        render();
-        document.getElementById('txScroll').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      } else if (target === 'incomes') {
-        document.getElementById('navIncomes').classList.add('active');
-        rightFilter = 'income';
-        render();
-        document.getElementById('txScroll').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }
-
-    function openModal(defaultType) {
-      const resolvedType = defaultType || (rightFilter === 'income' ? 'income' : 'expense');
-      setModalType(resolvedType);
-      const now = new Date();
-      const prefix = getMonthPrefix(viewDate);
-      const todayPrefix = getMonthPrefix(now);
-      document.getElementById('date').value = prefix === todayPrefix
-        ? now.toISOString().slice(0, 10)
-        : `${prefix}-01`;
-      document.getElementById('txModal').classList.add('open');
-      setTimeout(() => document.getElementById('amount').focus(), 60);
-    }
-
-    function closeModal() {
-      document.getElementById('txModal').classList.remove('open');
-    }
-
-    function handleBackdropClick(e) {
-      if (e.target.id === 'txModal') closeModal();
-    }
-
-    function setModalType(type) {
-      document.getElementById('type').value = type;
-      document.getElementById('optExpense').classList.toggle('active', type === 'expense');
-      document.getElementById('optIncome').classList.toggle('active', type === 'income');
-      const cat = document.getElementById('category');
-      if (type === 'income' && cat.value !== 'Salary / Income') {
-        cat.value = 'Salary / Income';
-      } else if (type === 'expense' && cat.value === 'Salary / Income') {
-        cat.value = 'Food & Drinks';
-      }
-    }
-
-    function editBudget() {
-      const input = prompt('請輸入本月預算金額：', state.budget);
-      if (input === null) return;
-      const val = parseFloat(input);
-      if (!isNaN(val) && val >= 0) {
-        state.budget = val;
-        saveState();
-        render();
-      } else {
-        alert('請輸入有效的數字');
-      }
-    }
-
-    function processRecurringForViewMonth() {
-      const now = new Date();
-      const year = viewDate.getFullYear();
-      const monthIdx = viewDate.getMonth();
-      const monthPrefix = getMonthPrefix(viewDate);
-      const lastDay = getLastDayOfMonth(year, monthIdx);
-
-      // 僅對當月或過去月份且已到扣款日的定期支出自動入帳
-      const isCurrentMonth = monthPrefix === getMonthPrefix(now);
-      const isPastMonth = monthPrefix < getMonthPrefix(now);
-      if (!isCurrentMonth && !isPastMonth) return;
-
-      const effectiveDay = isCurrentMonth ? now.getDate() : lastDay;
-      let changed = false;
-
-      state.recurring.forEach(item => {
-        const dueDay = Math.min(item.dayOfMonth, lastDay);
-        const generatedList = Array.isArray(item.generatedMonths)
-          ? item.generatedMonths
-          : (item.lastGeneratedMonth ? [item.lastGeneratedMonth] : []);
-
-        if (effectiveDay >= dueDay && !generatedList.includes(monthPrefix)) {
-          const dueDateStr = `${monthPrefix}-${String(dueDay).padStart(2, '0')}`;
-          state.transactions.push({
-            id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
-            type: 'expense',
-            amount: item.amount,
-            category: item.category,
-            date: dueDateStr,
-            note: `${item.name}（定期）`,
-            isRecurring: true
-          });
-          generatedList.push(monthPrefix);
-          item.generatedMonths = generatedList;
-          item.lastGeneratedMonth = monthPrefix;
-          changed = true;
-        }
-      });
-
-      if (changed) saveState();
-    }
-
-    function parseNoteAndTags(rawNote) {
-      const text = String(rawNote || '').trim();
-      if (!text) return { tags: [], cleanNote: '' };
-      const tags = [];
-      const rest = [];
-      text.split(/\s+/).forEach(tok => {
-        if (/^#[^\s#]+$/.test(tok)) tags.push(tok);
-        else rest.push(tok);
-      });
-      return { tags, cleanNote: rest.join(' ') };
-    }
-
-    function drawPieChart(catEntries, totalExpense) {
-      const canvas = document.getElementById('pieChart');
-      const ctx = canvas.getContext('2d');
-      const size = canvas.width;
-      const cx = size / 2;
-      const cy = size / 2;
-      const radius = size / 2 - 6;
-
-      ctx.clearRect(0, 0, size, size);
-
-      if (!catEntries.length || totalExpense <= 0) {
-        canvas.style.display = 'none';
-        return;
-      }
-
-      canvas.style.display = 'block';
-      let startAngle = -Math.PI / 2;
-
-      catEntries.forEach(([, amt], idx) => {
-        const slice = (amt / totalExpense) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, radius, startAngle, startAngle + slice);
-        ctx.closePath();
-        ctx.fillStyle = PIE_COLORS[idx % PIE_COLORS.length];
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#1d1f24';
-        ctx.stroke();
-        startAngle += slice;
-      });
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius * 0.52, 0, Math.PI * 2);
-      ctx.fillStyle = '#1d1f24';
-      ctx.fill();
-    }
-
-    function render() {
-      processRecurringForViewMonth();
-
-      const now = new Date();
-      const monthPrefix = getMonthPrefix(viewDate);
-      const isCurrentMonth = monthPrefix === getMonthPrefix(now);
-      const daysInMonth = getLastDayOfMonth(viewDate.getFullYear(), viewDate.getMonth());
-      const elapsedDays = isCurrentMonth ? Math.max(now.getDate(), 1) : daysInMonth;
-      const remainingDays = isCurrentMonth ? Math.max(daysInMonth - now.getDate(), 0) : 0;
-
-      document.getElementById('currentMonthLabel').textContent = getMonthTitle(viewDate);
-
-      // 更新右側篩選標籤顯示
-      const pill = document.getElementById('monthFilterPill');
-      if (rightFilter === 'expense') {
-        pill.textContent = 'Expenses only';
-        pill.className = 'filter-pill expense';
-      } else if (rightFilter === 'income') {
-        pill.textContent = 'Incomes only';
-        pill.className = 'filter-pill income';
-      } else {
-        pill.textContent = 'All entries';
-        pill.className = 'filter-pill';
-      }
-
-      document.getElementById('budgetCapText').textContent = `Budget: ${fmt(state.budget)}`;
-
-      const monthTx = state.transactions.filter(t => t.date.startsWith(monthPrefix));
-      const expense = monthTx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-      const income = monthTx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-      const available = state.budget + income - expense;
-
-      // 左側欄同步
-      const sideRemain = document.getElementById('sideRemain');
-      sideRemain.textContent = fmt(available);
-      sideRemain.className = 'nav-amt ' + (available < 0 ? 'neg' : 'pos');
-
-      document.getElementById('sideExpense').textContent = fmt(expense);
-      document.getElementById('sideIncome').textContent = fmt(income);
-
-      const pool = Math.max(state.budget + income, 1);
-      const pctUsed = Math.min((expense / pool) * 100, 100);
-      const sideBar = document.getElementById('sideBudgetBar');
-      sideBar.style.width = `${pctUsed}%`;
-      sideBar.classList.toggle('over', expense > state.budget + income);
-
-      // 中央主顯示區
-      const heroEl = document.getElementById('heroRemaining');
-      heroEl.textContent = `${fmt(available)} Left to spend`;
-      heroEl.classList.toggle('over', available < 0);
-
-      const perDaySpent = expense / elapsedDays;
-      const perDayLeft = remainingDays > 0 ? Math.max(available, 0) / remainingDays : Math.max(available, 0);
-      document.getElementById('heroPace').textContent =
-        `spent ${fmt(perDaySpent)} per day so far, ${fmt(perDayLeft)} left per day`;
-
-      document.getElementById('centerIncome').textContent = fmt(income);
-      document.getElementById('centerExpense').textContent = fmt(expense);
-
-      // 提醒卡片內容
-      const pendingRec = state.recurring.filter(r => {
-        const list = Array.isArray(r.generatedMonths)
-          ? r.generatedMonths
-          : (r.lastGeneratedMonth ? [r.lastGeneratedMonth] : []);
-        return !list.includes(monthPrefix);
-      });
-      const pendingAmt = pendingRec.reduce((s, r) => s + r.amount, 0);
-      document.getElementById('pendingRecLabel').textContent =
-        pendingAmt > 0 ? `未入帳 ${fmt(pendingAmt)}` : '本月定期已全部處理';
-
-      const usedPct = state.budget > 0 ? Math.round((expense / state.budget) * 100) : 0;
-      document.getElementById('alertBody').innerHTML = `
-        <strong>${monthPrefix} 預算進度</strong>
-        本月預算 ${fmt(state.budget)}，已支出 ${fmt(expense)}（${usedPct}%）。${
-          pendingAmt > 0 ? `尚有 ${pendingRec.length} 筆定期支出（共 ${fmt(pendingAmt)}）尚未入帳。` : '目前沒有待入帳的定期支出。'
-        }
-      `;
-
-      // 定期支出清單
-      const recListEl = document.getElementById('recList');
-      if (state.recurring.length === 0) {
-        recListEl.innerHTML = '<div class="empty-msg">尚未設定每月定期支出</div>';
-      } else {
-        const sortedRec = [...state.recurring].sort((a, b) => a.dayOfMonth - b.dayOfMonth);
-        recListEl.innerHTML = sortedRec.map(r => {
-          const list = Array.isArray(r.generatedMonths)
-            ? r.generatedMonths
-            : (r.lastGeneratedMonth ? [r.lastGeneratedMonth] : []);
-          const done = list.includes(monthPrefix);
-          const badge = done
-            ? '<span class="badge-status badge-ok">已入帳</span>'
-            : `<span class="badge-status badge-wait">每月 ${r.dayOfMonth} 日</span>`;
-          return `
-            <div class="rec-row">
-              <div>
-                <div style="font-weight:700;">${escapeHtml(r.name)} ${badge}</div>
-                <div style="font-size:0.72rem; color:var(--text-mute);">${escapeHtml(r.category)}</div>
-              </div>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span class="tx-val expense">-${fmt(r.amount)}</span>
-                <button type="button" class="mini-del" onclick="deleteRec('${r.id}')">刪除</button>
+  <!-- 使用者名稱與左上角圖示設定 Modal -->
+  <div id="nameModal" class="modal-backdrop" onclick="handleNameBackdropClick(event)">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="nameModalTitle" data-i18n="nameModalTitle">設定記帳本名稱與圖示</span>
+        <button type="button" class="close-btn" onclick="closeNameModal()">✕</button>
+      </div>
+      <p id="nameModalDesc" class="page-desc" style="margin-bottom:12px;" data-i18n="nameModalDescEdit">
+        更改名稱或上傳左上角圖片圖示，將同步儲存至你的帳號。
+      </p>
+      <form id="nameForm">
+        <div class="form-grid">
+          <div class="full">
+            <label data-i18n="brandIconSectionLabel">左上角記帳本圖示</label>
+            <div class="brand-icon-editor-row">
+              <div id="nameModalBrandPreview" class="brand-icon-editor-preview">記</div>
+              <div class="brand-icon-editor-actions">
+                <button type="button" class="icon-action-btn" onclick="triggerBrandIconUpload()" data-i18n="uploadBrandIconBtn">🖼️ 上傳左上角圖示</button>
+                <button type="button" id="btnResetBrandIcon" class="icon-action-btn" onclick="resetBrandIcon()" data-i18n="resetBrandIconBtn">還原預設字母</button>
               </div>
             </div>
-          `;
-        }).join('');
-      }
-
-      // 分類統計與圓餅圖
-      const catTotals = {};
-      monthTx.filter(t => t.type === 'expense').forEach(t => {
-        catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
-      });
-      const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-      drawPieChart(catEntries, expense);
-
-      const catSummaryEl = document.getElementById('categorySummary');
-      if (catEntries.length === 0) {
-        catSummaryEl.innerHTML = '<div class="empty-msg">本月尚無支出分類統計</div>';
-      } else {
-        catSummaryEl.innerHTML = catEntries.map(([cat, amt], idx) => {
-          const pct = expense > 0 ? ((amt / expense) * 100).toFixed(1) : '0.0';
-          const color = PIE_COLORS[idx % PIE_COLORS.length];
-          return `
-            <div class="pie-row">
-              <span><span class="pie-dot" style="background:${color};"></span><strong>${escapeHtml(cat)}</strong></span>
-              <span style="font-variant-numeric:tabular-nums; font-weight:700;">${fmt(amt)} <span style="color:var(--text-mute);">(${pct}%)</span></span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // 右側交易明細（依左側 Expenses / Incomes Tab + 搜尋篩選）
-      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const filtered = monthTx.filter(t => {
-        if (rightFilter === 'expense' && t.type !== 'expense') return false;
-        if (rightFilter === 'income' && t.type !== 'income') return false;
-        if (!q) return true;
-        return t.category.toLowerCase().includes(q) || (t.note && t.note.toLowerCase().includes(q));
-      });
-
-      const scrollEl = document.getElementById('txScroll');
-      if (filtered.length === 0) {
-        const emptyHint = rightFilter === 'expense'
-          ? '此月份尚無支出紀錄'
-          : (rightFilter === 'income' ? '此月份尚無收入紀錄' : '此月份尚無符合的紀錄');
-        scrollEl.innerHTML = `<div class="empty-msg">${emptyHint}，按右下角「+」新增一筆。</div>`;
-        return;
-      }
-
-      if (listTab === 'date') {
-        const groups = {};
-        filtered.forEach(t => {
-          if (!groups[t.date]) groups[t.date] = [];
-          groups[t.date].push(t);
-        });
-        const dates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
-
-        scrollEl.innerHTML = dates.map(d => {
-          const items = groups[d];
-          const dayNet = items.reduce((s, it) => s + (it.type === 'expense' ? -it.amount : it.amount), 0);
-          const dayLabel = formatDayLabel(d, now);
-          const rowsHtml = items.map(t => renderTxRow(t)).join('');
-          return `
-            <div class="day-group-head">
-              <span>${dayLabel}</span>
-              <span>${fmt(Math.abs(dayNet))}</span>
-            </div>
-            ${rowsHtml}
-          `;
-        }).join('');
-      } else {
-        const byCat = {};
-        filtered.forEach(t => {
-          if (!byCat[t.category]) byCat[t.category] = [];
-          byCat[t.category].push(t);
-        });
-        const cats = Object.keys(byCat).sort((a, b) => {
-          const sumA = byCat[a].reduce((s, x) => s + x.amount, 0);
-          const sumB = byCat[b].reduce((s, x) => s + x.amount, 0);
-          return sumB - sumA;
-        });
-
-        scrollEl.innerHTML = cats.map(c => {
-          const items = byCat[c];
-          const sum = items.reduce((s, x) => s + (x.type === 'expense' ? -x.amount : x.amount), 0);
-          return `
-            <div class="day-group-head">
-              <span>${escapeHtml(c)}</span>
-              <span>${fmt(Math.abs(sum))}</span>
-            </div>
-            ${items.map(t => renderTxRow(t)).join('')}
-          `;
-        }).join('');
-      }
-    }
-
-    function formatDayLabel(dateStr, now) {
-      const todayStr = now.toISOString().slice(0, 10);
-      if (dateStr === todayStr) return 'today';
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-    }
-
-    function renderTxRow(t) {
-      const { tags, cleanNote } = parseNoteAndTags(t.note);
-      const tagSpans = tags.map(tag => `<span class="tag-pill">${escapeHtml(tag)}</span>`).join('');
-      const recSpan = t.isRecurring ? '<span class="rec-pill">定期</span>' : '';
-      const subItems = [];
-      if (cleanNote) subItems.push(escapeHtml(cleanNote));
-      if (listTab === 'category') subItems.push(escapeHtml(t.date));
-
-      return `
-        <div class="tx-row">
-          <div>
-            <div class="tx-cat">${escapeHtml(t.category)}</div>
-            ${(subItems.length || tagSpans || recSpan) ? `
-              <div class="tx-note-line">
-                ${subItems.length ? `<span>${subItems.join(' · ')}</span>` : ''}
-                ${tagSpans}
-                ${recSpan}
-              </div>
-            ` : ''}
           </div>
-          <div class="tx-right">
-            <span class="tx-val ${t.type}">${t.type === 'expense' ? '-' : '+'}${fmt(t.amount)}</span>
-            <button type="button" class="del-x" onclick="deleteTx('${t.id}')" title="刪除">✕</button>
+          <div class="full">
+            <label for="userNameInput" data-i18n="nameInputLabel">你的名字或暱稱</label>
+            <input type="text" id="userNameInput" maxlength="40" data-i18n-placeholder="nameInputPlaceholder" placeholder="例如：Brian、小明" oninput="updateNamePreview()" required />
+            <div class="name-preview">
+              <span data-i18n="previewLabel">顯示預覽</span>
+              <strong id="namePreviewText">個人記帳本</strong>
+            </div>
+          </div>
+          <div class="full">
+            <button type="submit" class="btn-dark-primary" data-i18n="saveNameBtn">儲存設定</button>
           </div>
         </div>
-      `;
-    }
+      </form>
+    </div>
+  </div>
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
+  <input type="file" id="brandIconFileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/*" style="display:none;" onchange="handleBrandIconUpload(event)" />
 
-    function deleteTx(id) {
-      state.transactions = state.transactions.filter(t => t.id !== id);
-      saveState();
-      render();
-    }
+  <!-- 主分類圖示設定與上傳 Modal -->
+  <div id="iconModal" class="modal-backdrop" style="z-index:55;" onclick="handleIconBackdropClick(event)">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span data-i18n="iconModalTitle">更換主分類圖示</span>
+        <button type="button" class="close-btn" onclick="closeIconModal()">✕</button>
+      </div>
 
-    function deleteRec(id) {
-      if (!confirm('確定刪除此定期支出嗎？（已入帳的歷史紀錄會保留）')) return;
-      state.recurring = state.recurring.filter(r => r.id !== id);
-      saveState();
-      render();
-    }
+      <div class="icon-editor-preview-row">
+        <div id="iconModalPreview" class="icon-preview-lg">🏷️</div>
+        <div class="icon-preview-meta">
+          <div id="iconModalCatName" class="icon-preview-name">主分類</div>
+          <div id="iconModalModeText" class="icon-preview-mode">自動配對圖示</div>
+        </div>
+      </div>
 
-    function exportBackup() {
-      const payload = {
-        app: 'Brian Finance',
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        data: state
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `brian-finance-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
+      <div class="icon-action-grid">
+        <button type="button" class="icon-action-btn" onclick="applyAutoIconInModal()" data-i18n="autoMatchIconBtn">✨ 自動配對 Icon</button>
+        <button type="button" class="icon-action-btn" onclick="triggerCategoryIconUpload()" data-i18n="uploadIconBtn">🖼️ 上傳圖片 Icon</button>
+      </div>
 
-    function triggerImportBackup() {
-      document.getElementById('importFileInput').click();
-    }
+      <div>
+        <label for="iconCustomEmojiInput" data-i18n="customEmojiLabel">自訂 Emoji（或從下方快選）</label>
+        <div class="cat-creator-row">
+          <input type="text" id="iconCustomEmojiInput" maxlength="8" data-i18n-placeholder="customEmojiPlaceholder" placeholder="貼上任意 Emoji，如 🧋、🚗、💎" oninput="previewCustomEmojiInModal(this.value)" />
+        </div>
+        <div id="iconEmojiGrid" class="icon-emoji-grid"></div>
+      </div>
 
-    function handleImportFile(event) {
-      const file = event.target.files && event.target.files[0];
-      event.target.value = '';
-      if (!file) return;
+      <div class="tx-modal-actions">
+        <button type="button" class="btn-dark-primary" onclick="saveCategoryIconFromModal()" data-i18n="saveIconBtn">儲存圖示</button>
+        <button type="button" class="btn-dark-sec" onclick="resetCategoryIconFromModal()" data-i18n="resetAutoBtn">恢復自動</button>
+      </div>
+    </div>
+  </div>
 
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          const candidate = (parsed && typeof parsed === 'object' && parsed.data && typeof parsed.data === 'object')
-            ? parsed.data
-            : parsed;
+  <input type="file" id="catIconFileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/*" style="display:none;" onchange="handleCategoryIconUpload(event)" />
 
-          if (!candidate || !Array.isArray(candidate.transactions)) {
-            alert('備份檔案格式不正確，無法匯入。');
-            return;
-          }
-          if (!confirm('匯入備份會覆蓋目前本機的記帳資料，確定要繼續嗎？')) return;
+  <!-- 「更多」設定與功能抽屜（支援行動版與桌面外觀／語言切換） -->
+  <div id="mobileMoreSheet" class="modal-backdrop" onclick="handleMoreBackdropClick(event)">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span data-i18n="moreTitle">更多功能</span>
+        <button type="button" class="close-btn" onclick="closeMoreSheet()">✕</button>
+      </div>
 
-          state = {
-            budget: typeof candidate.budget === 'number' && !isNaN(candidate.budget) ? candidate.budget : 10000,
-            transactions: candidate.transactions,
-            recurring: Array.isArray(candidate.recurring) ? candidate.recurring : []
-          };
-          saveState();
-          render();
-          alert('備份匯入成功！');
-        } catch (err) {
-          alert('讀取備份檔失敗，請確認是否為有效的 JSON 檔案。');
-        }
-      };
-      reader.readAsText(file);
-    }
+      <div class="more-pref-box">
+        <div class="pref-row">
+          <span class="pref-label"><span>🌗</span><span data-i18n="themeLabel">外觀主題</span></span>
+          <div class="pref-seg-group" role="group" aria-label="外觀主題">
+            <button type="button" id="themeBtnSystem" class="pref-seg-btn active" onclick="setThemePreference('system')" data-i18n="themeSystem">跟隨系統</button>
+            <button type="button" id="themeBtnDark" class="pref-seg-btn" onclick="setThemePreference('dark')" data-i18n="themeDark">深色</button>
+            <button type="button" id="themeBtnLight" class="pref-seg-btn" onclick="setThemePreference('light')" data-i18n="themeLight">淺色</button>
+          </div>
+        </div>
+        <div class="pref-row">
+          <span class="pref-label"><span>🔠</span><span data-i18n="fontSizeLabel">字體大小</span></span>
+          <div class="pref-seg-group cols-4" role="group" aria-label="字體大小">
+            <button type="button" id="fontSizeBtnSmall" class="pref-seg-btn" onclick="setFontSizePreference('small')" data-i18n="fontSmall">小</button>
+            <button type="button" id="fontSizeBtnMedium" class="pref-seg-btn active" onclick="setFontSizePreference('medium')" data-i18n="fontMedium">標準</button>
+            <button type="button" id="fontSizeBtnLarge" class="pref-seg-btn" onclick="setFontSizePreference('large')" data-i18n="fontLarge">大</button>
+            <button type="button" id="fontSizeBtnXlarge" class="pref-seg-btn" onclick="setFontSizePreference('xlarge')" data-i18n="fontXlarge">特大</button>
+          </div>
+        </div>
+        <div class="pref-row">
+          <label for="langSelect" class="pref-label" style="margin-bottom:0;"><span>🌐</span><span data-i18n="langLabel">介面語言</span></label>
+          <select id="langSelect" class="pref-select" onchange="setLanguagePreference(this.value)">
+            <option value="system" data-i18n="langSystem">跟隨系統語言</option>
+            <option value="zh-Hant">繁體中文</option>
+            <option value="zh-Hans">简体中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+          </select>
+        </div>
+        <div class="pref-row">
+          <span class="pref-label"><span>☁️</span><span data-i18n="syncModeLabel">雲端同步與本機快取</span></span>
+          <div class="pref-seg-group cols-2" role="group" aria-label="雲端同步模式">
+            <button type="button" id="syncModeBtnOnOpen" class="pref-seg-btn active" onclick="setSyncModePreference('on-open')" data-i18n="syncModeOnOpen">開啟時同步</button>
+            <button type="button" id="syncModeBtnAuto" class="pref-seg-btn" onclick="setSyncModePreference('auto')" data-i18n="syncModeAuto">即時同步</button>
+          </div>
+          <div class="sync-pref-hint" id="syncModeHint" data-i18n="syncModeHintOnOpen">優先讀取本機快取，僅在開啟程式或手動按同步時備份至雲端</div>
+          <div class="sync-pref-footer">
+            <span class="sync-cache-summary" id="syncCacheSummary">本機已快取 0 筆紀錄</span>
+            <button type="button" class="sync-pref-btn" id="btnSyncNowMore" onclick="syncCloudNow()">🔄 <span data-i18n="syncNowBtn">立即同步</span></button>
+          </div>
+        </div>
+      </div>
 
-    document.getElementById('txForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const type = document.getElementById('type').value;
-      const amount = parseFloat(document.getElementById('amount').value);
-      const category = document.getElementById('category').value;
-      const date = document.getElementById('date').value;
-      const note = document.getElementById('note').value.trim();
+      <div class="more-grid">
+        <button type="button" class="more-tile" onclick="runMoreAction('recurring')">
+          <div class="more-tile-top"><span>📅</span><span data-i18n="navPlanning">定期收支</span></div>
+          <div class="more-tile-sub" data-i18n="morePlanningSub">管理每月固定收支</div>
+        </button>
+        <button type="button" class="more-tile" onclick="runMoreAction('chart')">
+          <div class="more-tile-top"><span>🥧</span><span data-i18n="moreChartTitle">分類圓餅圖</span></div>
+          <div class="more-tile-sub" data-i18n="moreChartSub">檢視本月支出分類</div>
+        </button>
+        <button type="button" class="more-tile" onclick="runMoreAction('budget')">
+          <div class="more-tile-top"><span>▦</span><span data-i18n="moreBudgetTitle">設定月預算</span></div>
+          <div class="more-tile-sub" id="mobileMoreBudgetSub">目前 $10,000.00</div>
+        </button>
+        <button type="button" class="more-tile" onclick="runMoreAction('name')">
+          <div class="more-tile-top"><span>✎</span><span data-i18n="moreNameTitle">名稱與左上角圖示</span></div>
+          <div class="more-tile-sub" data-i18n="moreNameSub">自訂標題或上傳圖示</div>
+        </button>
+        <button type="button" class="more-tile" onclick="runMoreAction('export')">
+          <div class="more-tile-top"><span>✉️</span><span data-i18n="moreExportTitle">匯出備份</span></div>
+          <div class="more-tile-sub" data-i18n="moreExportSub">下載 JSON / CSV</div>
+        </button>
+        <button type="button" class="more-tile" onclick="runMoreAction('import')">
+          <div class="more-tile-top"><span>📥</span><span data-i18n="moreImportTitle">匯入與資料清理</span></div>
+          <div class="more-tile-sub" data-i18n="moreImportSub">還原或清除資料</div>
+        </button>
+        <button type="button" id="mobileMoreInstallBtn" class="more-tile accent-blue full view-hidden" onclick="runMoreAction('install')">
+          <div class="more-tile-top"><span>📲</span><span id="mobileMoreInstallLabel" data-i18n="addToHome">加入主畫面</span></div>
+          <div class="more-tile-sub" data-i18n="moreInstallSub">像原生 App 一樣快速開啟</div>
+        </button>
+      </div>
+    </div>
+  </div>
 
-      if (isNaN(amount) || amount <= 0 || !date) return;
+  <!-- 行動版固定底部導覽列 -->
+  <nav class="mobile-bottom-nav" aria-label="行動版主導覽">
+    <button type="button" id="mbNavOverview" class="mb-nav-btn active" onclick="openMobileTab('overview')">
+      <span class="mb-icon">📊</span>
+      <span data-i18n="mbOverview">總覽</span>
+    </button>
+    <button type="button" id="mbNavEntries" class="mb-nav-btn" onclick="openMobileTab('entries')">
+      <span class="mb-icon">🧾</span>
+      <span data-i18n="mbEntries">明細</span>
+    </button>
+    <button type="button" class="mb-nav-add" onclick="openModal()" aria-label="新增紀錄" title="新增紀錄">+</button>
+    <button type="button" id="mbNavAnnual" class="mb-nav-btn" onclick="openMobileTab('annual')">
+      <span class="mb-icon">📈</span>
+      <span data-i18n="mbStats">統計</span>
+    </button>
+    <button type="button" id="mbNavMore" class="mb-nav-btn" onclick="openMobileTab('more')">
+      <span class="mb-icon">☰</span>
+      <span data-i18n="mbMore">更多</span>
+    </button>
+  </nav>
 
-      state.transactions.push({
-        id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
-        type, amount, category, date, note
-      });
-      saveState();
-      render();
+  <script type="module" src="./public/app.js?v=19"></script>
 
-      document.getElementById('amount').value = '';
-      document.getElementById('note').value = '';
-      closeModal();
-    });
-
-    document.getElementById('recForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const name = document.getElementById('recName').value.trim();
-      const amount = parseFloat(document.getElementById('recAmount').value);
-      const category = document.getElementById('recCategory').value;
-      const dayOfMonth = parseInt(document.getElementById('recDay').value, 10);
-
-      if (!name || isNaN(amount) || amount <= 0 || isNaN(dayOfMonth) || dayOfMonth < 1 || dayOfMonth > 31) return;
-
-      state.recurring.push({
-        id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
-        name,
-        amount,
-        category,
-        dayOfMonth,
-        generatedMonths: [],
-        lastGeneratedMonth: ''
-      });
-      saveState();
-      render();
-
-      document.getElementById('recName').value = '';
-      document.getElementById('recAmount').value = '';
-      document.getElementById('recDay').value = '1';
-    });
-
-    updateCenterView();
-    render();
-  </script>
+  <div id="pwaToast" class="pwa-toast" role="status" aria-live="polite"></div>
 </body>
 </html>
