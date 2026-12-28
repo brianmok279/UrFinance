@@ -3229,9 +3229,11 @@ function render() {
   renderAnnualView(now);
   updateDataManageButtons();
 
+  const year = viewDate.getFullYear();
+  const monthIdx = viewDate.getMonth();
   const monthPrefix = getMonthPrefix(viewDate);
   const isCurrentMonth = monthPrefix === getMonthPrefix(now);
-  const daysInMonth = getLastDayOfMonth(viewDate.getFullYear(), viewDate.getMonth());
+  const daysInMonth = getLastDayOfMonth(year, monthIdx);
   const elapsedDays = isCurrentMonth ? Math.max(now.getDate(), 1) : daysInMonth;
   const remainingDays = isCurrentMonth ? Math.max(daysInMonth - now.getDate(), 0) : 0;
 

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "個人記帳本",
   "short_name": "記帳本",
-  "description": "Beta V27（測試版）— 支援 Google 帳號登入與跨裝置同步的個人收支記帳、月預算、定期支出與年度統計記帳本",
+  "description": "Beta V28（測試版）— 支援 Google 帳號登入與跨裝置同步的個人收支記帳、月預算、定期支出與年度統計記帳本",
   "lang": "zh-Hant",
   "start_url": "./index.html",
   "scope": "./",
