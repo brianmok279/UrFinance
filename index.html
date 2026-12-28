@@ -1195,6 +1195,37 @@
       cursor: default;
     }
 
+    .beta-version-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #f59e0b;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .sidebar-version-footer {
+      margin-top: auto;
+      padding: 12px 16px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar-version-footer {
+        display: none;
+      }
+    }
+
     .pref-seg-btn {
       border: none;
       background: transparent;
@@ -2901,6 +2932,9 @@
           <div class="nav-top"><span>📲</span><span id="installPwaLabel" data-i18n="installApp">安裝 App</span></div>
         </button>
       </div>
+      <div class="sidebar-version-footer">
+        <span class="beta-version-badge" id="sidebarVersionBadge">Beta Version</span>
+      </div>
     </aside>
 
     <!-- 中央總覽區 -->
@@ -3353,7 +3387,7 @@
   <div id="mobileMoreSheet" class="modal-backdrop" onclick="handleMoreBackdropClick(event)">
     <div class="modal-box">
       <div class="modal-head">
-        <span data-i18n="moreTitle">更多功能</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span data-i18n="moreTitle">更多功能</span><span class="beta-version-badge" id="moreVersionBadge">Beta Version</span></span>
         <button type="button" class="close-btn" onclick="closeMoreSheet()">✕</button>
       </div>
 
@@ -3454,7 +3488,7 @@
     </button>
   </nav>
 
-  <script type="module" src="./public/app.js?v=19"></script>
+  <script type="module" src="./public/app.js?v=beta-20"></script>
 
   <div id="pwaToast" class="pwa-toast" role="status" aria-live="polite"></div>
 </body>

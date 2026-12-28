@@ -1,10 +1,13 @@
-# UrFinance / UrAccounting (Personal Finance PWA)
+# UrFinance / UrAccounting — Beta Version
+
+> **目前版本：Beta Version（測試版）**  
+> 本應用程式目前處於測試版（Beta Version）階段，所有功能持續優化調整中。
 
 支援 **Google 帳號登入、Firestore 雲端跨裝置同步、本機 IndexedDB 快取秒開、多國語言、深淺主題與響應式桌面／手機介面** 的個人收支記帳 Progressive Web App。
 
-- 正式網址：https://uraccounting.cloud.run/
+- 正式測試網址：https://uraccounting.cloud.run/
 
-## 核心功能
+## 核心功能（Beta Version）
 
 - **PWA 離線安裝與快速啟動**：支援 iOS / Android 主畫面與桌面安裝、Service Worker 快取更新管理。
 - **本機快取優先 + 開啟時自動同步雲端**：
@@ -41,16 +44,17 @@ npm start
 
 預設會在 `http://localhost:8080` 啟動伺服器。
 
-## 版本更新紀錄（Changelog）
+## Beta Version 更新歷程（測試版）
 
-- **v19**：新增本機 IndexedDB 啟動快照快取與 Firestore `persistentLocalCache`；支援本機優先寫入、開啟程式時自動同步備份雲端、切換「開啟時同步／即時同步」與手動立即同步。
-- **v18**：桌面版與手機版新增四段字體大小切換（小 `14.5px`／標準 `16px`／大 `18px`／特大 `20px`）並於大字體下自動微調桌面三欄寬度。
-- **v17**：修正 `server.js` 與 `sw.js` 舊版 JS 快取問題（改為 `no-cache` 搭配 `?v=` 版本參數與 `skipWaiting`）。
-- **v16**：定期收支頁改為「定期支出／定期收入」各自獨立分區顯示，並新增定期項目編輯功能。
-- **v15**：強化 CSV 匯入相容性（支援 `DD/MM/YYYY`、Toshl 雙金額欄位、標籤／備註解析與批次匯入進度提示）。
-- **v14**：桌面版（`>= 1101px`）右側明細欄改為獨立捲動區域，搜尋與分頁列固定於頂部。
-- **v13**：新增左上角品牌圖示上傳更換、移除預算區吉祥物圖示、深淺／跟隨系統主題切換、全英文子分類與 5 國語言切換。
-- **v12**：統計頁支援「月份統計／年度統計」切換、定期頁支援定期收入、明細頁依建立時間排序、分類圖示自動配對與圖片上傳。
-- **v10–v11**：新增支出／收入獨立主子分類管理、明細獨立編輯修改與 iOS Web App 模式頂部間距調整。
-- **v5–v9**：整合 Google 帳號登入與 Firestore 雲端同步、初次使用自訂記帳本名稱、手機響應式介面與自訂網域 `uraccounting.cloud.run`。
-- **v1–v4**：由單檔 HTML 轉為 PWA、加入自訂與刪除分類、年度統計、CSV 匯入匯出、移除 CSV 紀錄與一鍵清空功能。
+- **Beta Version — 測試版標示**：統一所有版本名稱與標籤為 `Beta Version`（測試版），並於介面顯示測試版徽章。
+- **Beta Version — 本機快取與開啟時同步**：新增本機 IndexedDB 啟動快照快取與 Firestore `persistentLocalCache`；支援本機優先寫入、開啟程式時自動同步備份雲端、切換「開啟時同步／即時同步」與手動立即同步。
+- **Beta Version — 字體大小切換**：桌面版與手機版新增四段字體大小切換（小 `14.5px`／標準 `16px`／大 `18px`／特大 `20px`）並於大字體下自動微調桌面三欄寬度。
+- **Beta Version — 快取更新修復**：修正 `server.js` 與 `sw.js` 舊版 JS 快取問題（改為 `no-cache` 搭配版本查詢參數與 `skipWaiting`）。
+- **Beta Version — 定期收支分區與編輯**：定期收支頁改為「定期支出／定期收入」各自獨立分區顯示，並新增定期項目編輯功能。
+- **Beta Version — CSV 匯入強化**：強化 CSV 匯入相容性（支援 `DD/MM/YYYY`、Toshl 雙金額欄位、標籤／備註解析與批次匯入進度提示）。
+- **Beta Version — 桌面右側獨立捲動**：桌面版（`>= 1101px`）右側明細欄改為獨立捲動區域，搜尋與分頁列固定於頂部。
+- **Beta Version — 個人化與多語系**：新增左上角品牌圖示上傳更換、移除預算區吉祥物圖示、深淺／跟隨系統主題切換、全英文子分類與 5 國語言切換。
+- **Beta Version — 統計與定期收入**：統計頁支援「月份統計／年度統計」切換、定期頁支援定期收入、明細頁依建立時間排序、分類圖示自動配對與圖片上傳。
+- **Beta Version — 主子分類與明細編輯**：新增支出／收入獨立主子分類管理、明細獨立編輯修改與 iOS Web App 模式頂部間距調整。
+- **Beta Version — Google 登入與雲端同步**：整合 Google 帳號登入與 Firestore 雲端同步、初次使用自訂記帳本名稱、手機響應式介面與自訂網域 `uraccounting.cloud.run`。
+- **Beta Version — 初始 PWA 建置**：由單檔 HTML 轉為 PWA、加入自訂與刪除分類、年度統計、CSV 匯入匯出、移除 CSV 紀錄與一鍵清空功能。
