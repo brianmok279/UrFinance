@@ -41,7 +41,7 @@ const THEME_STORAGE_KEY = 'finance_theme_pref_v1';
 const FONT_SIZE_STORAGE_KEY = 'finance_font_size_v1';
 const SUPPORTED_FONT_SIZES = ['small', 'medium', 'large', 'xlarge'];
 const SYNC_MODE_STORAGE_KEY = 'finance_sync_mode_v1';
-const SUPPORTED_SYNC_MODES = ['on-open', 'auto'];
+const SUPPORTED_SYNC_MODES = ['manual', 'auto'];
 const BRAND_ICON_CACHE_KEY = 'finance_brand_icon_v1';
 
 const PIE_COLORS = [
@@ -321,9 +321,10 @@ function setFontSizePreference(pref) {
 function getSavedSyncModePref() {
   try {
     const val = localStorage.getItem(SYNC_MODE_STORAGE_KEY);
-    if (val && SUPPORTED_SYNC_MODES.includes(val)) return val;
+    if (val === 'auto') return 'auto';
+    if (val === 'manual' || val === 'on-open') return 'manual';
   } catch {}
-  return 'on-open';
+  return 'manual';
 }
 
 function formatSyncClock(iso) {
@@ -358,12 +359,12 @@ function cancelScheduledNetworkPause() {
 }
 
 function applySyncModeUI() {
-  const safe = SUPPORTED_SYNC_MODES.includes(syncModePref) ? syncModePref : 'on-open';
-  document.getElementById('syncModeBtnOnOpen')?.classList.toggle('active', safe === 'on-open');
+  const safe = SUPPORTED_SYNC_MODES.includes(syncModePref) ? syncModePref : 'manual';
+  document.getElementById('syncModeBtnManual')?.classList.toggle('active', safe === 'manual');
   document.getElementById('syncModeBtnAuto')?.classList.toggle('active', safe === 'auto');
   const hintEl = document.getElementById('syncModeHint');
   if (hintEl) {
-    hintEl.textContent = tr(safe === 'auto' ? 'syncModeHintAuto' : 'syncModeHintOnOpen');
+    hintEl.textContent = tr(safe === 'auto' ? 'syncModeHintAuto' : 'syncModeHintManual');
   }
 }
 
@@ -395,8 +396,8 @@ function updateSyncStatusUI() {
       textEl.classList.add('is-pending');
     } else if (lastSyncedAt) {
       const clock = formatSyncClock(lastSyncedAt);
-      textEl.textContent = (!isCloudNetworkEnabled() && syncModePref === 'on-open')
-        ? tr('syncStatusLocalReady', { time: clock })
+      textEl.textContent = (!isCloudNetworkEnabled() && syncModePref === 'manual')
+        ? tr('syncStatusManualReady', { time: clock })
         : tr('syncStatusSynced', { time: clock });
       textEl.classList.add('is-synced');
     } else {
@@ -467,11 +468,11 @@ async function hydrateFromLocalCacheEarly() {
 
 function maybeScheduleNetworkPause() {
   cancelScheduledNetworkPause();
-  if (syncModePref !== 'on-open' || !currentUser || activeBulkOp || isManualSyncing) return;
+  if (syncModePref !== 'manual' || !currentUser || activeBulkOp || isManualSyncing) return;
   pauseNetworkTimer = setTimeout(async () => {
     pauseNetworkTimer = null;
     if (
-      syncModePref !== 'on-open' ||
+      syncModePref !== 'manual' ||
       !currentUser ||
       activeBulkOp ||
       isManualSyncing ||
@@ -502,7 +503,7 @@ function evaluateCloudSyncCompletion() {
     lastSyncedAt = new Date().toISOString();
     scheduleLocalSnapshotSave(currentUser.uid);
     updateSyncStatusUI();
-    if (syncModePref === 'on-open' && isCloudNetworkEnabled() && !activeBulkOp && !isManualSyncing) {
+    if (syncModePref === 'manual' && isCloudNetworkEnabled() && !activeBulkOp && !isManualSyncing) {
       maybeScheduleNetworkPause();
     }
     return;
@@ -511,7 +512,7 @@ function evaluateCloudSyncCompletion() {
 }
 
 async function setSyncModePreference(pref) {
-  const safe = SUPPORTED_SYNC_MODES.includes(pref) ? pref : 'on-open';
+  const safe = SUPPORTED_SYNC_MODES.includes(pref) ? pref : 'manual';
   syncModePref = safe;
   try {
     localStorage.setItem(SYNC_MODE_STORAGE_KEY, safe);
@@ -531,12 +532,9 @@ async function setSyncModePreference(pref) {
       updateSyncStatusUI();
     }
   } else {
-    if (hasPendingLocalWrites || hasAnyPendingStreamWrites()) {
-      if (navigator.onLine) {
-        await syncCloudNow({ silent: true });
-      }
-    } else if (areAllStreamsSyncedFromServer() && isCloudNetworkEnabled()) {
-      maybeScheduleNetworkPause();
+    cancelScheduledNetworkPause();
+    if (isCloudNetworkEnabled() && !activeBulkOp && !isManualSyncing) {
+      await pauseCloudNetwork();
     }
     updateSyncStatusUI();
   }
@@ -585,7 +583,7 @@ async function syncCloudNow(options = {}) {
   } finally {
     isManualSyncing = false;
     updateSyncStatusUI();
-    if (syncModePref === 'on-open' && !hasPendingLocalWrites && !hasAnyPendingStreamWrites()) {
+    if (syncModePref === 'manual' && !hasPendingLocalWrites && !hasAnyPendingStreamWrites()) {
       maybeScheduleNetworkPause();
     }
   }
@@ -616,7 +614,7 @@ async function withCloudNetworkForBulkOp(fn) {
   } finally {
     activeBulkOp = false;
     updateSyncStatusUI();
-    if (syncModePref === 'on-open') {
+    if (syncModePref === 'manual') {
       maybeScheduleNetworkPause();
     }
   }
@@ -2423,6 +2421,7 @@ function setListTab(tab) {
 
 function updateCenterView() {
   document.getElementById('mainDashboardView').classList.toggle('view-hidden', centerView !== 'dashboard');
+  document.getElementById('budgetPageView')?.classList.toggle('view-hidden', centerView !== 'budget');
   document.getElementById('recurringPageView').classList.toggle('view-hidden', centerView !== 'recurring');
   document.getElementById('chartPageView').classList.toggle('view-hidden', centerView !== 'chart');
   document.getElementById('annualPageView').classList.toggle('view-hidden', centerView !== 'annual');
@@ -2451,7 +2450,7 @@ function syncMobileNavState() {
   if (btnMore) {
     btnMore.classList.toggle(
       'active',
-      mobilePane === 'center' && ['recurring', 'chart', 'export', 'import'].includes(centerView)
+      mobilePane === 'center' && ['budget', 'recurring', 'chart', 'export', 'import'].includes(centerView)
     );
   }
 }
@@ -2525,6 +2524,19 @@ function scrollCenterPaneTop() {
 
 function focusSection(target) {
   document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+  if (target === 'budget') {
+    mobilePane = 'center';
+    centerView = 'budget';
+    document.getElementById('navBudgets')?.classList.add('active');
+    const budgetInput = document.getElementById('budgetAmountInput');
+    if (budgetInput) budgetInput.value = String(state.budget ?? 0);
+    updateCenterView();
+    syncMobileNavState();
+    render();
+    scrollCenterPaneTop();
+    return;
+  }
 
   if (target === 'recurring') {
     mobilePane = 'center';
@@ -2719,19 +2731,142 @@ function setModalType(type) {
   });
 }
 
-async function editBudget() {
-  const input = prompt('請輸入本月預算金額：', state.budget);
-  if (input === null) return;
-  const val = parseFloat(input);
-  if (!isNaN(val) && val >= 0) {
-    const user = await ensureSignedIn();
-    if (!user) return;
-    state.budget = val;
-    await saveUserProfile(user.uid, state);
-    render();
-    showPwaToast(`已更新本月預算為 ${fmt(val)}`);
-  } else {
-    alert('請輸入有效的數字');
+let lastBudgetPageMetrics = { expense: 0, income: 0 };
+
+function editBudget() {
+  focusSection('budget');
+}
+
+function selectBudgetPreset(amount) {
+  const input = document.getElementById('budgetAmountInput');
+  if (!input) return;
+  input.value = String(amount);
+  updateBudgetLivePreview();
+}
+
+function updateBudgetLivePreview() {
+  const input = document.getElementById('budgetAmountInput');
+  const previewEl = document.getElementById('budgetPreviewNote');
+  const raw = input ? parseFloat(input.value) : NaN;
+  const val = !isNaN(raw) && raw >= 0 ? raw : state.budget;
+
+  document.querySelectorAll('#budgetPresetRow .budget-preset-chip').forEach(btn => {
+    const presetVal = parseFloat(btn.getAttribute('data-preset'));
+    btn.classList.toggle('active', !isNaN(raw) && Math.abs(raw - presetVal) < 0.001);
+  });
+
+  if (previewEl) {
+    const { expense, income } = lastBudgetPageMetrics;
+    const avail = val + income - expense;
+    const pct = val > 0 ? Math.round((expense / val) * 100) : (expense > 0 ? 100 : 0);
+    previewEl.textContent = tr('budgetPreviewLine', {
+      avail: fmt(avail),
+      pct
+    });
+  }
+}
+
+function renderBudgetPage({ monthTitle, monthPrefix, elapsedDays, remainingDays, expense, income, available, catEntries }) {
+  lastBudgetPageMetrics = { expense, income };
+
+  const monthLabelEl = document.getElementById('budgetMonthLabel');
+  if (monthLabelEl) {
+    monthLabelEl.textContent = monthTitle || monthPrefix;
+  }
+
+  const budgetVal = Number(state.budget) || 0;
+  const usedPct = budgetVal > 0 ? Math.round((expense / budgetVal) * 100) : (expense > 0 ? 100 : 0);
+  const meterPct = budgetVal > 0 ? Math.min((expense / budgetVal) * 100, 100) : (expense > 0 ? 100 : 0);
+  const isOverBudget = budgetVal > 0 ? expense > budgetVal : expense > 0;
+  const isWarnBudget = !isOverBudget && usedPct >= 80;
+
+  const badgeEl = document.getElementById('budgetUsageBadge');
+  if (badgeEl) {
+    badgeEl.textContent = isOverBudget
+      ? tr('budgetOverBadge', { pct: usedPct })
+      : tr('budgetUsageBadge', { pct: usedPct });
+    badgeEl.classList.toggle('over', isOverBudget);
+  }
+
+  const heroAvailEl = document.getElementById('budgetHeroAvail');
+  if (heroAvailEl) {
+    heroAvailEl.textContent = tr('leftToSpend', { amt: fmt(available) });
+    heroAvailEl.classList.toggle('over', available < 0);
+  }
+
+  const meterFill = document.getElementById('budgetMeterFill');
+  if (meterFill) {
+    meterFill.style.width = `${meterPct}%`;
+    meterFill.classList.toggle('empty', meterPct <= 0);
+    meterFill.classList.toggle('warn', isWarnBudget);
+    meterFill.classList.toggle('over', isOverBudget);
+  }
+
+  const perDaySpent = expense / Math.max(elapsedDays, 1);
+  const perDayLeft = remainingDays > 0 ? Math.max(available, 0) / remainingDays : Math.max(available, 0);
+
+  const heroSubEl = document.getElementById('budgetHeroSub');
+  if (heroSubEl) {
+    heroSubEl.textContent = tr('paceText', {
+      spent: fmt(perDaySpent),
+      left: fmt(perDayLeft)
+    });
+  }
+
+  const capEl = document.getElementById('budgetKpiCap');
+  if (capEl) capEl.textContent = fmt(budgetVal);
+
+  const spentEl = document.getElementById('budgetKpiSpent');
+  if (spentEl) spentEl.textContent = fmt(expense);
+
+  const remainEl = document.getElementById('budgetKpiRemain');
+  if (remainEl) {
+    remainEl.textContent = fmt(available);
+    remainEl.className = 'budget-kpi-val ' + (available < 0 ? 'neg' : 'pos');
+  }
+
+  const dailyEl = document.getElementById('budgetKpiDaily');
+  if (dailyEl) dailyEl.textContent = fmt(perDayLeft);
+
+  const dailySubEl = document.getElementById('budgetKpiDailySub');
+  if (dailySubEl) {
+    dailySubEl.textContent = tr('budgetDailySub', { spent: fmt(perDaySpent) });
+  }
+
+  const inputEl = document.getElementById('budgetAmountInput');
+  if (inputEl && document.activeElement !== inputEl) {
+    inputEl.value = String(budgetVal);
+  }
+  updateBudgetLivePreview();
+
+  const catListEl = document.getElementById('budgetCategoryList');
+  if (catListEl) {
+    if (!catEntries || catEntries.length === 0) {
+      catListEl.innerHTML = `<div class="empty-msg" style="padding:14px 8px;">${escapeHtml(tr('budgetCatEmpty'))}</div>`;
+    } else {
+      catListEl.innerHTML = catEntries.map(([cat, amt], idx) => {
+        const shareOfBudget = budgetVal > 0 ? Math.round((amt / budgetVal) * 100) : 100;
+        const barWidth = Math.min(Math.max(shareOfBudget, amt > 0 ? 3 : 0), 100);
+        const color = PIE_COLORS[idx % PIE_COLORS.length];
+        return `
+          <div class="budget-cat-row">
+            <div class="budget-cat-row-top">
+              <span class="budget-cat-name">
+                ${renderMainCatIconHtml('expense', cat)}
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(cat)}</span>
+              </span>
+              <span class="budget-cat-meta">
+                <span class="budget-cat-amt">-${fmt(amt)}</span>
+                <span class="budget-cat-pct">${escapeHtml(tr('budgetCatOfBudget', { pct: shareOfBudget }))}</span>
+              </span>
+            </div>
+            <div class="budget-cat-bar-track">
+              <div class="budget-cat-bar-fill" style="width:${barWidth}%; background:${color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
   }
 }
 
@@ -3361,16 +3496,22 @@ function render() {
               ? r.generatedMonths
               : (r.lastGeneratedMonth ? [r.lastGeneratedMonth] : []);
             const done = list.includes(monthPrefix);
+            const applicable = isRecurringApplicableForMonth(r, year, monthIdx, monthPrefix);
+            const startDateStr = getRecurringStartDateStr(r);
             const badge = done
               ? `<span class="badge-status badge-ok">${escapeHtml(tr('recPosted'))}</span>`
-              : `<span class="badge-status badge-wait">${escapeHtml(tr('recMonthlyDay', { day: r.dayOfMonth }))}</span>`;
+              : (isPastViewMonth
+                ? `<span class="badge-status badge-neutral">${escapeHtml(tr('recPastMonthSkip'))}</span>`
+                : (!applicable
+                  ? `<span class="badge-status badge-neutral">${escapeHtml(tr('recBeforeStart'))}</span>`
+                  : `<span class="badge-status badge-wait">${escapeHtml(tr('recMonthlyDay', { day: r.dayOfMonth }))}</span>`));
             const safeId = encodeURIComponent(r.id);
             const isEditingRow = editingRecId === r.id;
             return `
               <div class="rec-row ${isEditingRow ? 'editing' : ''}" onclick="startEditRec(decodeURIComponent('${safeId}'))" title="${escapeHtml(tr('editBtn'))}">
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:700;">${escapeHtml(r.name)} ${badge}</div>
-                  <div style="font-size:0.72rem; color:var(--text-mute);">${renderCategoryDisplayHtml(r.category, recType)}</div>
+                  <div style="font-size:0.72rem; color:var(--text-mute);">${renderCategoryDisplayHtml(r.category, recType)} · ${escapeHtml(tr('recEffectiveFrom', { date: startDateStr }))}</div>
                 </div>
                 <div class="rec-row-actions">
                   <span class="tx-val ${recType}">${isInc ? '+' : '-'}${fmt(r.amount)}</span>
@@ -3407,6 +3548,16 @@ function render() {
   const { mainEntries: catEntries, subMap: monthSubMap } = aggregateExpenseByMainAndSub(
     monthTx.filter(t => t.type === 'expense')
   );
+  renderBudgetPage({
+    monthTitle,
+    monthPrefix,
+    elapsedDays,
+    remainingDays,
+    expense,
+    income,
+    available,
+    catEntries
+  });
   drawPieChart(catEntries, expense);
 
   const catSummaryEl = document.getElementById('categorySummary');
@@ -4236,10 +4387,26 @@ document.getElementById('recForm').addEventListener('submit', async e => {
   showPwaToast(type === 'income' ? `已新增每月定期收入「${name}」` : `已新增每月定期支出「${name}」`);
 });
 
+document.getElementById('budgetForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const input = document.getElementById('budgetAmountInput');
+  const val = parseFloat(input?.value);
+  if (isNaN(val) || val < 0) {
+    alert(tr('budgetInvalidAlert'));
+    return;
+  }
+  const user = await ensureSignedIn();
+  if (!user) return;
+  state.budget = val;
+  await saveUserProfile(user.uid, state);
+  render();
+  showPwaToast(tr('budgetSavedToast', { amt: fmt(val) }));
+});
+
 window.addEventListener('online', () => {
   updateOnlineStatus();
   updateSyncStatusUI();
-  if (currentUser && (hasPendingLocalWrites || hasAnyPendingStreamWrites() || syncModePref === 'auto')) {
+  if (currentUser && syncModePref === 'auto') {
     showPwaToast('已恢復網路連線，正在同步備份至雲端...');
     void syncCloudNow({ silent: false });
   } else {
@@ -4255,6 +4422,7 @@ window.addEventListener('offline', () => {
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
+  if (syncModePref !== 'auto') return;
   if (!currentUser || !navigator.onLine || activeBulkOp || isManualSyncing) return;
   const lastSyncMs = lastSyncedAt ? Date.parse(lastSyncedAt) : 0;
   const stale = !lastSyncMs || (Date.now() - lastSyncMs > 30000);
@@ -4366,6 +4534,8 @@ Object.assign(window, {
   handleBackdropClick,
   setModalType,
   editBudget,
+  selectBudgetPreset,
+  updateBudgetLivePreview,
   deleteTx,
   deleteRec,
   exportBackup,
@@ -4451,7 +4621,7 @@ if (!redirected) {
       openModal('expense');
     } else if (action === 'add-income') {
       openModal('income');
-    } else if (view && ['overview', 'expenses', 'incomes', 'recurring', 'chart', 'annual', 'export', 'import'].includes(view)) {
+    } else if (view && ['overview', 'expenses', 'incomes', 'budget', 'recurring', 'chart', 'annual', 'export', 'import'].includes(view)) {
       focusSection(view);
     }
 
@@ -4461,7 +4631,7 @@ if (!redirected) {
     }
   })();
 
-  // 監聽 Google 登入狀態並於開啟程式時背景同步備份至雲端
+  // 監聽 Google 登入狀態（手動同步模式下若已有本機快取則維持離線快取不自動連線）
   subscribeAuth(async user => {
     authResolved = true;
     cancelScheduledNetworkPause();
@@ -4509,7 +4679,12 @@ if (!redirected) {
       }
     }
 
-    if (navigator.onLine) {
+    const hasExistingCache = hydratedCacheUid === uid;
+    if (syncModePref === 'manual' && hasExistingCache) {
+      try {
+        await pauseCloudNetwork();
+      } catch {}
+    } else if (navigator.onLine) {
       try {
         await resumeCloudNetwork();
       } catch {}

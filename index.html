@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="個人記帳本" id="metaAppTitle" />
   <meta name="theme-color" content="#121418" id="themeColorMeta" />
-  <link rel="manifest" href="./manifest.webmanifest?v=Beta-V28" />
+  <link rel="manifest" href="./manifest.webmanifest?v=Beta-V29" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=Beta-V24" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=Beta-V24" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=Beta-V24" />
@@ -3316,6 +3316,308 @@
         margin-top: 12px;
       }
     }
+
+    /* ===== 預算獨立版面（Neo-Brutalist 風格） ===== */
+    .budget-hero-card {
+      background: var(--bg-row);
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      box-shadow: 3px 3px 0 var(--nb-shadow);
+    }
+
+    .budget-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .budget-hero-amount {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--green);
+    }
+
+    .budget-hero-amount.over {
+      color: var(--red);
+    }
+
+    .budget-usage-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--line);
+      background: var(--pop-yellow);
+      color: var(--pop-yellow-ink);
+      font-size: 0.75rem;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--nb-shadow);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .budget-usage-pill.over {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .budget-meter-track {
+      width: 100%;
+      height: 15px;
+      border-radius: 999px;
+      border: 2px solid var(--line);
+      background: var(--bg-panel);
+      overflow: hidden;
+      box-shadow: 2px 2px 0 var(--nb-shadow);
+    }
+
+    .budget-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      border-right: 2px solid var(--line);
+      transition: width 0.25s ease, background 0.2s ease;
+    }
+
+    .budget-meter-fill.empty {
+      border-right: none;
+    }
+
+    .budget-meter-fill.warn {
+      background: #f59e0b;
+    }
+
+    .budget-meter-fill.over {
+      background: var(--red);
+    }
+
+    .budget-hero-sub {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-mute);
+      line-height: 1.45;
+    }
+
+    .budget-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .budget-kpi-card {
+      background: var(--bg-row);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 13px;
+      box-shadow: 2.5px 2.5px 0 var(--nb-shadow);
+      min-width: 0;
+    }
+
+    .budget-kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-mute);
+      margin-bottom: 4px;
+    }
+
+    .budget-kpi-val {
+      font-size: 1.06rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .budget-kpi-val.pos {
+      color: var(--green);
+    }
+
+    .budget-kpi-val.neg {
+      color: var(--red);
+    }
+
+    .budget-kpi-sub {
+      margin-top: 3px;
+      font-size: 0.71rem;
+      color: var(--text-dim);
+    }
+
+    .budget-editor-card,
+    .budget-cat-section {
+      background: var(--bg-row);
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 15px;
+      margin-bottom: 14px;
+      box-shadow: 3px 3px 0 var(--nb-shadow);
+    }
+
+    .budget-cat-section {
+      margin-bottom: 0;
+    }
+
+    .budget-section-title {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--text);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .budget-preset-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-mute);
+      margin: 10px 0 6px;
+    }
+
+    .budget-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .budget-preset-chip {
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg-panel);
+      color: var(--text);
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 2px 2px 0 var(--nb-shadow);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.12s ease;
+    }
+
+    .budget-preset-chip:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--nb-shadow);
+    }
+
+    .budget-preset-chip.active {
+      background: var(--pop-yellow);
+      color: var(--pop-yellow-ink);
+    }
+
+    .budget-preview-note {
+      font-size: 0.77rem;
+      color: var(--text-mute);
+      background: var(--bg-panel);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .budget-cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .budget-cat-row {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+
+    .budget-cat-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .budget-cat-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .budget-cat-meta {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .budget-cat-amt {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--red);
+    }
+
+    .budget-cat-pct {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-mute);
+    }
+
+    .budget-cat-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--bg-row);
+      overflow: hidden;
+    }
+
+    .budget-cat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .rec-start-hint {
+      font-size: 0.75rem;
+      color: var(--text-mute);
+      background: var(--bg-row);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .badge-status.badge-neutral {
+      background: var(--bg-panel);
+      color: var(--text-mute);
+      border: 1px solid var(--line);
+    }
+
+    @media (max-width: 520px) {
+      .budget-kpi-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .budget-hero-amount {
+        font-size: 1.32rem;
+      }
+    }
   </style>
 </head>
 <body data-mobile-pane="center" data-mobile-view="overview">
@@ -3422,7 +3724,7 @@
         </button>
       </div>
       <div class="sidebar-version-footer">
-        <span class="beta-version-badge" id="sidebarVersionBadge">Beta V28</span>
+        <span class="beta-version-badge" id="sidebarVersionBadge">Beta V29</span>
       </div>
     </aside>
 
@@ -3475,12 +3777,100 @@
         </button>
       </div>
 
+      <!-- 每月預算管理獨立畫面（Neo-Brutalist 風格） -->
+      <section class="drawer-card view-hidden" id="budgetPageView">
+        <div class="month-bar" style="margin-bottom:14px;">
+          <button type="button" class="month-arrow" onclick="shiftMonth(-1)" title="上個月">&lt;</button>
+          <div class="month-current">
+            <span>▦</span>
+            <span id="budgetMonthLabel">December</span>
+          </div>
+          <button type="button" class="month-arrow" onclick="shiftMonth(1)" title="下個月">&gt;</button>
+        </div>
+
+        <h2 class="drawer-title">
+          <span data-i18n="budgetPageTitle">▦ 每月預算管理</span>
+          <span class="budget-usage-pill" id="budgetUsageBadge">已使用 0%</span>
+        </h2>
+        <p class="page-desc" style="margin-bottom:14px;" data-i18n="budgetPageSubtitle">
+          追蹤本月支出進度並隨時調整每月預算上限
+        </p>
+
+        <div class="budget-hero-card">
+          <div class="budget-hero-top">
+            <div class="budget-hero-amount" id="budgetHeroAvail">$0.00</div>
+          </div>
+          <div class="budget-meter-track">
+            <div class="budget-meter-fill empty" id="budgetMeterFill"></div>
+          </div>
+          <div class="budget-hero-sub" id="budgetHeroSub">本月預算進度</div>
+        </div>
+
+        <div class="budget-kpi-grid">
+          <div class="budget-kpi-card">
+            <div class="budget-kpi-label" data-i18n="budgetKpiCap">本月預算上限</div>
+            <div class="budget-kpi-val" id="budgetKpiCap">$0.00</div>
+          </div>
+          <div class="budget-kpi-card">
+            <div class="budget-kpi-label" data-i18n="budgetKpiSpent">本月已支出</div>
+            <div class="budget-kpi-val neg" id="budgetKpiSpent">$0.00</div>
+          </div>
+          <div class="budget-kpi-card">
+            <div class="budget-kpi-label" data-i18n="budgetKpiRemain">剩餘可用額度</div>
+            <div class="budget-kpi-val pos" id="budgetKpiRemain">$0.00</div>
+          </div>
+          <div class="budget-kpi-card">
+            <div class="budget-kpi-label" data-i18n="budgetKpiDaily">每日建議額度</div>
+            <div class="budget-kpi-val" id="budgetKpiDaily">$0.00</div>
+            <div class="budget-kpi-sub" id="budgetKpiDailySub">已日均支出 $0.00</div>
+          </div>
+        </div>
+
+        <div class="budget-editor-card">
+          <h3 class="budget-section-title" data-i18n="budgetEditorTitle">調整每月預算金額</h3>
+          <form id="budgetForm">
+            <label for="budgetAmountInput" data-i18n="budgetAmountLabel">每月預算上限（$）</label>
+            <input
+              type="number"
+              id="budgetAmountInput"
+              step="any"
+              min="0"
+              data-i18n-placeholder="budgetAmountPlaceholder"
+              placeholder="請輸入本月預算金額"
+              oninput="updateBudgetLivePreview()"
+              required
+            />
+            <div class="budget-preset-label" data-i18n="budgetPresetLabel">快速套用常用金額</div>
+            <div class="budget-preset-row" id="budgetPresetRow">
+              <button type="button" class="budget-preset-chip" data-preset="5000" onclick="selectBudgetPreset(5000)">$5,000</button>
+              <button type="button" class="budget-preset-chip" data-preset="10000" onclick="selectBudgetPreset(10000)">$10,000</button>
+              <button type="button" class="budget-preset-chip" data-preset="15000" onclick="selectBudgetPreset(15000)">$15,000</button>
+              <button type="button" class="budget-preset-chip" data-preset="20000" onclick="selectBudgetPreset(20000)">$20,000</button>
+              <button type="button" class="budget-preset-chip" data-preset="30000" onclick="selectBudgetPreset(30000)">$30,000</button>
+              <button type="button" class="budget-preset-chip" data-preset="50000" onclick="selectBudgetPreset(50000)">$50,000</button>
+            </div>
+            <div class="budget-preview-note" id="budgetPreviewNote"></div>
+            <button type="submit" class="btn-dark-primary" data-i18n="budgetSaveBtn">儲存每月預算</button>
+          </form>
+        </div>
+
+        <div class="budget-cat-section">
+          <h3 class="budget-section-title">
+            <span data-i18n="budgetCatTitle">本月各分類佔預算比例</span>
+          </h3>
+          <div class="budget-cat-list" id="budgetCategoryList"></div>
+        </div>
+      </section>
+
       <!-- 每月定期收支獨立畫面 -->
       <section class="drawer-card view-hidden" id="recurringPageView">
         <h2 class="drawer-title">
           <span data-i18n="recPageTitle">🔁 每月定期收支</span>
           <span id="pendingRecLabel" style="font-size:0.74rem; color:var(--blue);"></span>
         </h2>
+        <div class="rec-start-hint" data-i18n="recStartRuleHint">
+          定期項目設定後，只會在建立日期當日及之後的到期日自動入帳，不會補入過去月份。
+        </div>
         <div id="recEditBanner" class="rec-edit-banner view-hidden">
           <span id="recEditBannerText">正在編輯定期項目</span>
           <button type="button" class="rec-edit-banner-cancel" onclick="cancelEditRec()" data-i18n="cancelEditBtn">取消編輯</button>
@@ -3877,7 +4267,7 @@
   <div id="mobileMoreSheet" class="modal-backdrop" onclick="handleMoreBackdropClick(event)">
     <div class="modal-box">
       <div class="modal-head">
-        <span style="display:inline-flex;align-items:center;gap:8px;"><span data-i18n="moreTitle">更多功能</span><span class="beta-version-badge" id="moreVersionBadge">Beta V28</span></span>
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span data-i18n="moreTitle">更多功能</span><span class="beta-version-badge" id="moreVersionBadge">Beta V29</span></span>
         <button type="button" class="close-btn" onclick="closeMoreSheet()">✕</button>
       </div>
 
@@ -3913,10 +4303,10 @@
         <div class="pref-row">
           <span class="pref-label"><span>☁️</span><span data-i18n="syncModeLabel">雲端同步與本機快取</span></span>
           <div class="pref-seg-group cols-2" role="group" aria-label="雲端同步模式">
-            <button type="button" id="syncModeBtnOnOpen" class="pref-seg-btn active" onclick="setSyncModePreference('on-open')" data-i18n="syncModeOnOpen">開啟時同步</button>
+            <button type="button" id="syncModeBtnManual" class="pref-seg-btn active" onclick="setSyncModePreference('manual')" data-i18n="syncModeManual">手動同步</button>
             <button type="button" id="syncModeBtnAuto" class="pref-seg-btn" onclick="setSyncModePreference('auto')" data-i18n="syncModeAuto">即時同步</button>
           </div>
-          <div class="sync-pref-hint" id="syncModeHint" data-i18n="syncModeHintOnOpen">優先讀取本機快取，僅在開啟程式或手動按同步時備份至雲端</div>
+          <div class="sync-pref-hint" id="syncModeHint" data-i18n="syncModeHintManual">優先讀取與儲存於本機快取，僅在手動點擊「立即同步」時才備份與同步雲端資料</div>
           <div class="sync-pref-footer">
             <span class="sync-cache-summary" id="syncCacheSummary">本機已快取 0 筆紀錄</span>
             <button type="button" class="sync-pref-btn" id="btnSyncNowMore" onclick="syncCloudNow()">🔄 <span data-i18n="syncNowBtn">立即同步</span></button>
@@ -3970,7 +4360,7 @@
     </button>
   </nav>
 
-  <script type="module" src="./public/app.js?v=Beta-V28"></script>
+  <script type="module" src="./public/app.js?v=Beta-V29"></script>
 
   <div id="pwaToast" class="pwa-toast" role="status" aria-live="polite"></div>
 </body>
