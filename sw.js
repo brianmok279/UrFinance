@@ -1,11 +1,11 @@
-const CACHE_VERSION = 'Beta-V25';
+const CACHE_VERSION = 'Beta-V26';
 const CACHE_NAME = `brian-finance-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './manifest.webmanifest?v=Beta-V25',
-  './public/app.js?v=Beta-V25',
+  './manifest.webmanifest?v=Beta-V26',
+  './public/app.js?v=Beta-V26',
   './icons/favicon-32.png?v=Beta-V24',
   './icons/icon-192.png?v=Beta-V24',
   './icons/icon-512.png?v=Beta-V24',
