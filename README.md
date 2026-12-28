@@ -1,13 +1,13 @@
-# UrFinance / UrAccounting — Beta V24
+# UrFinance / UrAccounting — Beta V25
 
-> **目前版本：Beta V24（測試版）**  
-> 本應用程式目前處於測試版階段，版本編號依序由 `Beta V1` 累計至 `Beta V24`（後續更新依序為 `Beta V25`、`Beta V26`⋯⋯）。
+> **目前版本：Beta V25（測試版）**  
+> 本應用程式目前處於測試版階段，版本編號依序由 `Beta V1` 累計至 `Beta V25`（後續更新依序為 `Beta V26`、`Beta V27`⋯⋯）。
 
 支援 **Google 帳號登入、Firestore 雲端跨裝置同步、本機 IndexedDB 快取秒開、多國語言、深淺主題與響應式桌面／手機介面** 的個人收支記帳 Progressive Web App。
 
 - 正式測試網址：https://uraccounting.cloud.run/
 
-## 核心功能（Beta V24）
+## 核心功能（Beta V25）
 
 - **PWA 離線安裝與快速啟動**：支援 iOS / Android 主畫面與桌面安裝、Service Worker 快取更新管理。
 - **本機快取優先 + 開啟時自動同步雲端**：
@@ -44,8 +44,9 @@ npm start
 
 預設會在 `http://localhost:8080` 啟動伺服器。
 
-## 版本更新歷程（Beta V1 – Beta V24）
+## 版本更新歷程（Beta V1 – Beta V25）
 
+- **Beta V25**：手機版「更多功能」移除「名稱與左上角圖示」快捷磚（其餘 4 張整齊 2×2 排列），並將手機版頂部留白調整為 `20px + safe-area-inset-top`。
 - **Beta V24**：手機版頂部留白微調為 `15px + safe-area-inset-top`；桌面版「外觀與字體」改名為「更多功能」並移除重複的功能快捷磚（僅保留外觀、字體、語言與雲端同步設定）；手機版「更多功能」移除分類圓餅圖快捷磚；全面換上新版 Neo-Brutalist 錢包圖示作為網站 Favicon 與手機主畫面 App 圖示。
 - **Beta V23**：大幅縮減手機版頂部與底部過多留白（收緊 iOS Web App 狀態列與底部 Home Indicator 安全間距及底部導覽列高度），讓可視內容區域更緊湊舒適。
 - **Beta V22**：手機版頂部記帳本標題、帳號卡片與雲端同步列改為僅顯示於「每月總覽」版面，切換至明細、統計、分類圖表、定期收支與匯出／匯入頁面時自動移除並重整頂部介面空間（含 iOS Web App 安全區域避讓）。

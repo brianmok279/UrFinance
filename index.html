@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="個人記帳本" id="metaAppTitle" />
   <meta name="theme-color" content="#121418" id="themeColorMeta" />
-  <link rel="manifest" href="./manifest.webmanifest?v=Beta-V24" />
+  <link rel="manifest" href="./manifest.webmanifest?v=Beta-V25" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=Beta-V24" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=Beta-V24" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=Beta-V24" />
@@ -2484,7 +2484,7 @@
       }
 
       body.ios-standalone .sidebar {
-        padding-top: calc(15px + env(safe-area-inset-top));
+        padding-top: calc(20px + env(safe-area-inset-top));
       }
 
       .brand-row {
@@ -2839,7 +2839,7 @@
     @supports (-webkit-touch-callout: none) {
       @media (max-width: 768px) and (display-mode: standalone) {
         .sidebar {
-          padding-top: calc(15px + env(safe-area-inset-top));
+          padding-top: calc(20px + env(safe-area-inset-top));
         }
       }
     }
@@ -3278,26 +3278,26 @@
       }
 
       body.ios-standalone:not([data-mobile-view="overview"]) .center-pane {
-        padding-top: calc(15px + env(safe-area-inset-top));
+        padding-top: calc(20px + env(safe-area-inset-top));
       }
 
       body.ios-standalone:not([data-mobile-view="overview"]) .right-pane {
-        padding-top: calc(15px + env(safe-area-inset-top));
+        padding-top: calc(20px + env(safe-area-inset-top));
       }
 
       body.ios-standalone[data-mobile-pane="entries"] .right-pane .filter-bar {
-        top: calc(15px + env(safe-area-inset-top));
+        top: calc(20px + env(safe-area-inset-top));
       }
     }
 
     @supports (-webkit-touch-callout: none) {
       @media (max-width: 768px) and (display-mode: standalone) {
         body:not([data-mobile-view="overview"]) .center-pane {
-          padding-top: calc(15px + env(safe-area-inset-top));
+          padding-top: calc(20px + env(safe-area-inset-top));
         }
 
         body:not([data-mobile-view="overview"]) .right-pane {
-          padding-top: calc(15px + env(safe-area-inset-top));
+          padding-top: calc(20px + env(safe-area-inset-top));
         }
       }
     }
@@ -3422,7 +3422,7 @@
         </button>
       </div>
       <div class="sidebar-version-footer">
-        <span class="beta-version-badge" id="sidebarVersionBadge">Beta V24</span>
+        <span class="beta-version-badge" id="sidebarVersionBadge">Beta V25</span>
       </div>
     </aside>
 
@@ -3877,7 +3877,7 @@
   <div id="mobileMoreSheet" class="modal-backdrop" onclick="handleMoreBackdropClick(event)">
     <div class="modal-box">
       <div class="modal-head">
-        <span style="display:inline-flex;align-items:center;gap:8px;"><span data-i18n="moreTitle">更多功能</span><span class="beta-version-badge" id="moreVersionBadge">Beta V24</span></span>
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span data-i18n="moreTitle">更多功能</span><span class="beta-version-badge" id="moreVersionBadge">Beta V25</span></span>
         <button type="button" class="close-btn" onclick="closeMoreSheet()">✕</button>
       </div>
 
@@ -3933,15 +3933,11 @@
           <div class="more-tile-top"><span>▦</span><span data-i18n="moreBudgetTitle">設定月預算</span></div>
           <div class="more-tile-sub" id="mobileMoreBudgetSub">目前 $10,000.00</div>
         </button>
-        <button type="button" class="more-tile more-tile-mobile-only" onclick="runMoreAction('name')">
-          <div class="more-tile-top"><span>✎</span><span data-i18n="moreNameTitle">名稱與左上角圖示</span></div>
-          <div class="more-tile-sub" data-i18n="moreNameSub">自訂標題或上傳圖示</div>
-        </button>
         <button type="button" class="more-tile more-tile-mobile-only" onclick="runMoreAction('export')">
           <div class="more-tile-top"><span>✉️</span><span data-i18n="moreExportTitle">匯出備份</span></div>
           <div class="more-tile-sub" data-i18n="moreExportSub">下載 JSON / CSV</div>
         </button>
-        <button type="button" class="more-tile more-tile-mobile-only full" onclick="runMoreAction('import')">
+        <button type="button" class="more-tile more-tile-mobile-only" onclick="runMoreAction('import')">
           <div class="more-tile-top"><span>📥</span><span data-i18n="moreImportTitle">匯入與資料清理</span></div>
           <div class="more-tile-sub" data-i18n="moreImportSub">還原或清除資料</div>
         </button>
@@ -3974,7 +3970,7 @@
     </button>
   </nav>
 
-  <script type="module" src="./public/app.js?v=Beta-V24"></script>
+  <script type="module" src="./public/app.js?v=Beta-V25"></script>
 
   <div id="pwaToast" class="pwa-toast" role="status" aria-live="polite"></div>
 </body>
