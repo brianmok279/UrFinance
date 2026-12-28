@@ -2735,51 +2735,98 @@ async function editBudget() {
   }
 }
 
+function getLocalDateString(dateObj = new Date()) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getRecurringStartDateStr(item) {
+  if (item && typeof item.createdAt === 'string' && item.createdAt.trim()) {
+    const parsed = new Date(item.createdAt);
+    if (!Number.isNaN(parsed.getTime())) {
+      return getLocalDateString(parsed);
+    }
+    if (/^\d{4}-\d{2}-\d{2}/.test(item.createdAt)) {
+      return item.createdAt.slice(0, 10);
+    }
+  }
+  return getLocalDateString(new Date());
+}
+
+function isRecurringApplicableForMonth(item, year, monthIdx, monthPrefix) {
+  const dueDay = Math.min(Number(item?.dayOfMonth) || 1, getLastDayOfMonth(year, monthIdx));
+  const dueDateStr = `${monthPrefix}-${String(dueDay).padStart(2, '0')}`;
+  return dueDateStr >= getRecurringStartDateStr(item);
+}
+
 async function processRecurringForViewMonth() {
   if (!currentUser || !recurringLoaded) return;
   const now = new Date();
+  const todayStr = getLocalDateString(now);
+  const currentMonthPrefix = getMonthPrefix(now);
   const year = viewDate.getFullYear();
   const monthIdx = viewDate.getMonth();
   const monthPrefix = getMonthPrefix(viewDate);
   const lastDay = getLastDayOfMonth(year, monthIdx);
 
-  const isCurrentMonth = monthPrefix === getMonthPrefix(now);
-  const isPastMonth = monthPrefix < getMonthPrefix(now);
-  if (!isCurrentMonth && !isPastMonth) return;
+  // 僅處理「當月」的定期收支，絕不補入過去月份或未來月份
+  if (monthPrefix !== currentMonthPrefix) return;
 
-  const effectiveDay = isCurrentMonth ? now.getDate() : lastDay;
   const uid = currentUser.uid;
 
   for (const item of state.recurring) {
-    const dueDay = Math.min(item.dayOfMonth, lastDay);
+    const dueDay = Math.min(Number(item.dayOfMonth) || 1, lastDay);
+    const dueDateStr = `${monthPrefix}-${String(dueDay).padStart(2, '0')}`;
+    const startDateStr = getRecurringStartDateStr(item);
+
+    // 當月內亦僅於規則建立當日及之後的到期日自動入帳，不回溯建立前日期
+    if (dueDateStr < startDateStr || dueDateStr > todayStr) continue;
+
     const generatedList = Array.isArray(item.generatedMonths)
       ? [...item.generatedMonths]
       : (item.lastGeneratedMonth ? [item.lastGeneratedMonth] : []);
     const postKey = `${uid}:${item.id}:${monthPrefix}`;
 
-    if (effectiveDay >= dueDay && !generatedList.includes(monthPrefix) && !postingRecurringKeys.has(postKey)) {
-      postingRecurringKeys.add(postKey);
-      const dueDateStr = `${monthPrefix}-${String(dueDay).padStart(2, '0')}`;
-      const nextGenerated = [...generatedList, monthPrefix];
-      const recType = item.type === 'income' ? 'income' : 'expense';
-      try {
+    if (generatedList.includes(monthPrefix) || postingRecurringKeys.has(postKey)) continue;
+
+    postingRecurringKeys.add(postKey);
+    const nextGenerated = [...generatedList, monthPrefix];
+    const recType = item.type === 'income' ? 'income' : 'expense';
+    const expectedNote = `${item.name}（定期）`;
+
+    // 防重複保護：若本月同日已存在相同定期紀錄，僅補齊 generatedMonths 不重複建立
+    const alreadyExists = (state.transactions || []).some(
+      t =>
+        t.source === 'recurring' &&
+        t.type === recType &&
+        t.date === dueDateStr &&
+        String(t.note || '').trim() === expectedNote
+    );
+
+    item.generatedMonths = nextGenerated;
+    item.lastGeneratedMonth = monthPrefix;
+
+    try {
+      if (!alreadyExists) {
         await createTransaction(uid, {
           type: recType,
           amount: item.amount,
           category: item.category,
           date: dueDateStr,
-          note: `${item.name}（定期）`,
+          note: expectedNote,
           isRecurring: true,
           source: 'recurring'
         });
-        await updateRecurringRule(item.id, {
-          generatedMonths: nextGenerated,
-          lastGeneratedMonth: monthPrefix
-        });
-      } catch (err) {
-        postingRecurringKeys.delete(postKey);
-        console.error('Failed to auto-post recurring item:', err);
       }
+      await updateRecurringRule(item.id, {
+        generatedMonths: nextGenerated,
+        lastGeneratedMonth: monthPrefix
+      });
+    } catch (err) {
+      postingRecurringKeys.delete(postKey);
+      console.error('Failed to auto-post recurring item:', err);
     }
   }
 }
@@ -3250,12 +3297,17 @@ function render() {
   document.getElementById('centerIncome').textContent = fmt(income);
   document.getElementById('centerExpense').textContent = fmt(expense);
 
-  const pendingRec = state.recurring.filter(r => {
-    const list = Array.isArray(r.generatedMonths)
-      ? r.generatedMonths
-      : (r.lastGeneratedMonth ? [r.lastGeneratedMonth] : []);
-    return !list.includes(monthPrefix);
-  });
+  const currentMonthPrefix = getMonthPrefix(new Date());
+  const isPastViewMonth = monthPrefix < currentMonthPrefix;
+  const pendingRec = isPastViewMonth
+    ? []
+    : state.recurring.filter(r => {
+        if (!isRecurringApplicableForMonth(r, year, monthIdx, monthPrefix)) return false;
+        const list = Array.isArray(r.generatedMonths)
+          ? r.generatedMonths
+          : (r.lastGeneratedMonth ? [r.lastGeneratedMonth] : []);
+        return !list.includes(monthPrefix);
+      });
   const pendingExp = pendingRec.filter(r => r.type !== 'income');
   const pendingInc = pendingRec.filter(r => r.type === 'income');
   const pendingExpAmt = pendingExp.reduce((s, r) => s + r.amount, 0);
