@@ -3244,10 +3244,66 @@
         border-radius: 20px 20px 0 0;
         border-bottom: none;
       }
+
+      /* 手機版：頂部記帳本標題／帳號／同步列僅顯示於總覽，其餘版面移除並重整頂部空間 */
+      body:not([data-mobile-view="overview"]) .sidebar {
+        display: none;
+      }
+
+      body:not([data-mobile-view="overview"]) .center-pane {
+        padding-top: calc(14px + env(safe-area-inset-top));
+      }
+
+      body:not([data-mobile-view="overview"]) .drawer-card {
+        margin-top: 0;
+      }
+
+      body:not([data-mobile-view="overview"]) .folder-drawer-card {
+        margin-top: 30px;
+      }
+
+      body:not([data-mobile-view="overview"]) .right-pane {
+        padding-top: env(safe-area-inset-top);
+      }
+
+      body[data-mobile-pane="entries"] .right-pane .filter-bar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--bg-sidebar);
+      }
+
+      body[data-mobile-pane="entries"] .right-pane .tabs-2 {
+        background: var(--bg-sidebar);
+      }
+
+      body.ios-standalone:not([data-mobile-view="overview"]) .center-pane {
+        padding-top: calc(48px + env(safe-area-inset-top));
+      }
+
+      body.ios-standalone:not([data-mobile-view="overview"]) .right-pane {
+        padding-top: calc(44px + env(safe-area-inset-top));
+      }
+
+      body.ios-standalone[data-mobile-pane="entries"] .right-pane .filter-bar {
+        top: calc(44px + env(safe-area-inset-top));
+      }
+    }
+
+    @supports (-webkit-touch-callout: none) {
+      @media (max-width: 768px) and (display-mode: standalone) {
+        body:not([data-mobile-view="overview"]) .center-pane {
+          padding-top: calc(48px + env(safe-area-inset-top));
+        }
+
+        body:not([data-mobile-view="overview"]) .right-pane {
+          padding-top: calc(44px + env(safe-area-inset-top));
+        }
+      }
     }
   </style>
 </head>
-<body data-mobile-pane="center">
+<body data-mobile-pane="center" data-mobile-view="overview">
   <div class="shell">
     <!-- 左側導覽 -->
     <aside class="sidebar">
@@ -3351,7 +3407,7 @@
         </button>
       </div>
       <div class="sidebar-version-footer">
-        <span class="beta-version-badge" id="sidebarVersionBadge">Beta V21</span>
+        <span class="beta-version-badge" id="sidebarVersionBadge">Beta V22</span>
       </div>
     </aside>
 
@@ -3806,7 +3862,7 @@
   <div id="mobileMoreSheet" class="modal-backdrop" onclick="handleMoreBackdropClick(event)">
     <div class="modal-box">
       <div class="modal-head">
-        <span style="display:inline-flex;align-items:center;gap:8px;"><span data-i18n="moreTitle">更多功能</span><span class="beta-version-badge" id="moreVersionBadge">Beta V21</span></span>
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span data-i18n="moreTitle">更多功能</span><span class="beta-version-badge" id="moreVersionBadge">Beta V22</span></span>
         <button type="button" class="close-btn" onclick="closeMoreSheet()">✕</button>
       </div>
 
@@ -3907,7 +3963,7 @@
     </button>
   </nav>
 
-  <script type="module" src="./public/app.js?v=Beta-V21"></script>
+  <script type="module" src="./public/app.js?v=Beta-V22"></script>
 
   <div id="pwaToast" class="pwa-toast" role="status" aria-live="polite"></div>
 </body>

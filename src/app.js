@@ -2433,8 +2433,12 @@ function updateCenterView() {
 let mobilePane = 'center'; // 'center' | 'entries'
 
 function syncMobileNavState() {
+  const isMobileOverview = mobilePane === 'center' && centerView === 'dashboard';
   if (document.body) {
     document.body.dataset.mobilePane = mobilePane;
+    document.body.dataset.mobileView = isMobileOverview
+      ? 'overview'
+      : (mobilePane === 'entries' ? 'entries' : centerView);
   }
   const btnOverview = document.getElementById('mbNavOverview');
   const btnEntries = document.getElementById('mbNavEntries');
