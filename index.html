@@ -2479,16 +2479,16 @@
         background: var(--bg-sidebar);
         border-right: none;
         border-bottom: 1px solid var(--line);
-        padding: calc(10px + env(safe-area-inset-top)) 0 6px;
+        padding: calc(6px + env(safe-area-inset-top)) 0 4px;
         gap: 2px;
       }
 
       body.ios-standalone .sidebar {
-        padding-top: calc(48px + env(safe-area-inset-top));
+        padding-top: calc(12px + env(safe-area-inset-top));
       }
 
       .brand-row {
-        padding: 4px 14px 8px;
+        padding: 2px 14px 6px;
         margin-bottom: 2px;
       }
 
@@ -2498,7 +2498,7 @@
       }
 
       .auth-box {
-        padding: 2px 14px 6px;
+        padding: 2px 14px 4px;
         margin-bottom: 0;
         border-bottom: none;
       }
@@ -2533,7 +2533,7 @@
 
       .center-pane {
         flex: 1;
-        padding: 12px 14px calc(86px + env(safe-area-inset-bottom));
+        padding: 10px 14px calc(68px + max(0px, env(safe-area-inset-bottom) - 16px));
       }
 
       .right-pane {
@@ -2544,7 +2544,7 @@
       }
 
       .tx-scroll {
-        padding: 8px 12px calc(88px + env(safe-area-inset-bottom));
+        padding: 8px 12px calc(70px + max(0px, env(safe-area-inset-bottom) - 16px));
       }
 
       /* 卡片與文字流體縮放 */
@@ -2686,7 +2686,7 @@
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
         border-top: 1px solid var(--line);
-        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        padding: 4px 6px max(6px, calc(env(safe-area-inset-bottom) - 18px));
       }
 
       .mb-nav-btn {
@@ -2697,9 +2697,9 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 2px;
-        padding: 4px 2px;
-        min-height: 48px;
+        gap: 1px;
+        padding: 3px 2px;
+        min-height: 42px;
         font-size: 0.66rem;
         font-weight: 700;
         cursor: pointer;
@@ -2707,8 +2707,8 @@
       }
 
       .mb-nav-btn .mb-icon {
-        font-size: 1.15rem;
-        line-height: 1.1;
+        font-size: 1.1rem;
+        line-height: 1.05;
       }
 
       .mb-nav-btn.active {
@@ -2717,15 +2717,15 @@
 
       .mb-nav-add {
         position: relative;
-        top: -8px;
-        width: 50px;
-        height: 50px;
+        top: -4px;
+        width: 44px;
+        height: 44px;
         margin: 0 auto;
         border-radius: 50%;
         border: none;
         background: var(--fab);
         color: #ffffff;
-        font-size: 1.65rem;
+        font-size: 1.55rem;
         line-height: 1;
         display: grid;
         place-items: center;
@@ -2835,11 +2835,11 @@
       }
     }
 
-    /* iOS 主畫面 Web App 模式：首屏即避開頂部狀態列漸層模糊區 */
+    /* iOS 主畫面 Web App 模式：首屏避開頂部狀態列並保持緊湊留白 */
     @supports (-webkit-touch-callout: none) {
       @media (max-width: 768px) and (display-mode: standalone) {
         .sidebar {
-          padding-top: calc(48px + env(safe-area-inset-top));
+          padding-top: calc(12px + env(safe-area-inset-top));
         }
       }
     }
@@ -3278,26 +3278,26 @@
       }
 
       body.ios-standalone:not([data-mobile-view="overview"]) .center-pane {
-        padding-top: calc(48px + env(safe-area-inset-top));
+        padding-top: calc(12px + env(safe-area-inset-top));
       }
 
       body.ios-standalone:not([data-mobile-view="overview"]) .right-pane {
-        padding-top: calc(44px + env(safe-area-inset-top));
+        padding-top: calc(10px + env(safe-area-inset-top));
       }
 
       body.ios-standalone[data-mobile-pane="entries"] .right-pane .filter-bar {
-        top: calc(44px + env(safe-area-inset-top));
+        top: calc(10px + env(safe-area-inset-top));
       }
     }
 
     @supports (-webkit-touch-callout: none) {
       @media (max-width: 768px) and (display-mode: standalone) {
         body:not([data-mobile-view="overview"]) .center-pane {
-          padding-top: calc(48px + env(safe-area-inset-top));
+          padding-top: calc(12px + env(safe-area-inset-top));
         }
 
         body:not([data-mobile-view="overview"]) .right-pane {
-          padding-top: calc(44px + env(safe-area-inset-top));
+          padding-top: calc(10px + env(safe-area-inset-top));
         }
       }
     }
@@ -3407,7 +3407,7 @@
         </button>
       </div>
       <div class="sidebar-version-footer">
-        <span class="beta-version-badge" id="sidebarVersionBadge">Beta V22</span>
+        <span class="beta-version-badge" id="sidebarVersionBadge">Beta V23</span>
       </div>
     </aside>
 
@@ -3862,7 +3862,7 @@
   <div id="mobileMoreSheet" class="modal-backdrop" onclick="handleMoreBackdropClick(event)">
     <div class="modal-box">
       <div class="modal-head">
-        <span style="display:inline-flex;align-items:center;gap:8px;"><span data-i18n="moreTitle">更多功能</span><span class="beta-version-badge" id="moreVersionBadge">Beta V22</span></span>
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span data-i18n="moreTitle">更多功能</span><span class="beta-version-badge" id="moreVersionBadge">Beta V23</span></span>
         <button type="button" class="close-btn" onclick="closeMoreSheet()">✕</button>
       </div>
 
@@ -3963,7 +3963,7 @@
     </button>
   </nav>
 
-  <script type="module" src="./public/app.js?v=Beta-V22"></script>
+  <script type="module" src="./public/app.js?v=Beta-V23"></script>
 
   <div id="pwaToast" class="pwa-toast" role="status" aria-live="polite"></div>
 </body>
