@@ -1,16 +1,16 @@
-const CACHE_VERSION = 'Beta-V23';
+const CACHE_VERSION = 'Beta-V24';
 const CACHE_NAME = `brian-finance-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './manifest.webmanifest',
-  './public/app.js?v=Beta-V23',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './manifest.webmanifest?v=Beta-V24',
+  './public/app.js?v=Beta-V24',
+  './icons/favicon-32.png?v=Beta-V24',
+  './icons/icon-192.png?v=Beta-V24',
+  './icons/icon-512.png?v=Beta-V24',
+  './icons/icon-maskable-512.png?v=Beta-V24',
+  './icons/apple-touch-icon.png?v=Beta-V24'
 ];
 
 self.addEventListener('install', event => {

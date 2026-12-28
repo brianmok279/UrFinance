@@ -27,7 +27,7 @@ const ALLOWED_FILES = new Set([
   '/sw.js',
   '/manifest.webmanifest',
   '/public/app.js',
-  '/icons/icon.svg',
+  '/icons/favicon-32.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable-512.png',
@@ -57,7 +57,9 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const targetRel = pathname === '/' ? '/index.html' : pathname;
+  const targetRel = pathname === '/'
+    ? '/index.html'
+    : (pathname === '/favicon.ico' ? '/icons/favicon-32.png' : pathname);
   if (!ALLOWED_FILES.has(targetRel)) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not Found');
